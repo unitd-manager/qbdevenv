@@ -76,7 +76,7 @@ export default function HomePartnersSection({ homePartners = [] }) {
 
             <DivTag className="home-partners-cta">
               <Link
-                href="https://qbdevweb.unitdtechnologies.com/partners"
+                href="/partners"
                 className="partners-btn"
                 target="_self"
               >

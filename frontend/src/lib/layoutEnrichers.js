@@ -1,4 +1,5 @@
 import { fetchByTestimonialsWithFetch, fetchRecentPost } from './wordpress';
+import { toSitePath } from './site-url';
 
 export const layoutEnrichers = {
   home_testimonial_highlight: async (layout) => {
@@ -41,7 +42,7 @@ export const layoutEnrichers = {
           month: 'long',
           day: 'numeric',
         }),
-        link: post.link,
+        link: toSitePath(post.link),
       }));
     } else if (raw?.post_type === 'select_post') {
       blogPosts = raw?.select_post?.map((post) => ({
@@ -51,7 +52,7 @@ export const layoutEnrichers = {
           month: 'long',
           day: 'numeric',
         }),
-        link: post?.guid || `/blog/${post?.post_name}`,
+        link: toSitePath(post?.guid, `/blog/${post?.post_name}`),
       })) || [];
     }
 
