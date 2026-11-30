@@ -78,7 +78,7 @@ export default function CaseStudiesGrid({ data }) {
       desc: 'Automation accelerated document-heavy logistics operations and eliminated bottlenecks in high-volume vendor email workflows, scaling to 500+ daily docs without adding headcount.',
       product: 'DoqumentAI · RPA',
       image: transportationImg1.src,
-      link: '/case-studies/polaris-transportation-v2'
+      link: 'https://www.qbdev.unitdtechnologies.com/case-studies/polaris-transportation-v2'
     },
     {
       id: 4,

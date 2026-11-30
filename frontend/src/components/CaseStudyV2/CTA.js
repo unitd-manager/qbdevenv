@@ -43,7 +43,7 @@ export default function CTA() {
   </a>
 
   <a
-    href="/case-studies"
+    href="https://www.qbdev.unitdtechnologies.com/case-studies"
     target="_blank"
     rel="noopener noreferrer"
     className="cta-btn cta-secondary"

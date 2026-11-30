@@ -1,5 +1,4 @@
 import { fetchRecentPost } from '@/lib/wordpress';
-import { toSitePath } from '@/lib/site-url';
 
 export default async function getBlogData(layout) {
   const home_blog_post = layout?.home_blog_post;
@@ -21,7 +20,7 @@ export default async function getBlogData(layout) {
           month: 'long',
           day: 'numeric',
         }),
-        link: toSitePath(post.link),
+        link: post.link,
       }));
     } catch (err) {
       console.error('Error fetching recent posts:', err);
@@ -34,7 +33,7 @@ export default async function getBlogData(layout) {
         month: 'long',
         day: 'numeric',
       }),
-      link: toSitePath(post?.guid, `/blog/${post?.post_name}`),
+      link: post?.guid || `/blog/${post?.post_name}`,
     }));
   }
 

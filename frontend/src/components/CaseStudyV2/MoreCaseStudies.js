@@ -44,7 +44,7 @@ export default function MoreCaseStudies() {
           </h2>
 
           <a
-            href="/case-studies"
+            href="https://www.qbdev.unitdtechnologies.com/case-studies"
             target="_blank"
             rel="noopener noreferrer"
           >
@@ -95,7 +95,7 @@ export default function MoreCaseStudies() {
                   </span>
 
                   <a
-                    href="/case-studies"
+                    href="https://www.qbdev.unitdtechnologies.com/case-studies"
                     target="_blank"
                     rel="noopener noreferrer"
                   >
