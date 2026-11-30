@@ -1,6 +1,7 @@
 // lib/meta-handler.js - Enhanced meta handling with JSON-LD support
 
 import { fetchCategoryBySlug } from "./wordpress";
+import { toSiteUrl } from "./site-url";
 
 /**
  * Parse Rank Math response with comprehensive error handling
@@ -114,7 +115,7 @@ export function toNextJSMetadata(parsedData, fallback = {}) {
     openGraph: {
       title: parsedData.openGraph.title || title,
       description: parsedData.openGraph.description || description,
-      url: parsedData.openGraph.url || fallback.url,
+      url: toSiteUrl(parsedData.openGraph.url) || fallback.url,
       siteName: parsedData.openGraph.site_name || fallback.siteName,
       type: parsedData.openGraph.type || 'website',
       locale: parsedData.openGraph.locale || 'en_US',
@@ -163,7 +164,7 @@ export function toNextJSMetadata(parsedData, fallback = {}) {
 
     // Canonical URL
     alternates: {
-      canonical: parsedData.canonical || fallback.canonical
+      canonical: toSiteUrl(parsedData.canonical) || fallback.canonical
     },
 
     // Additional meta tags
