@@ -1,6 +1,5 @@
 import { Suspense, lazy, memo } from 'react';
 import { fetchByTestimonialsWithFetch, fetchPostsPagesWithQuery, fetchPostsWithQuery, fetchRecentPost, fetchRelatedPosts } from '@/lib/wordpress';
-import { toSitePath } from '@/lib/site-url';
 
 export const componentMap = {
     'banner_layout': lazy(() => import('@/components/Layout/banner-layout').catch(() => ({ default: () => <div>Failed to load banner</div> }))),
@@ -268,7 +267,7 @@ const processBlogPosts = async (blogData) => {
                         month: 'long',
                         day: 'numeric'
                     }) : '',
-                    link: toSitePath(post.link, `/blog/${post.slug}`),
+                    link: post.link || `/blog/${post.slug}`,
                     slug: post.slug,
                 }));
             }
@@ -283,7 +282,7 @@ const processBlogPosts = async (blogData) => {
                         month: 'long',
                         day: 'numeric'
                     }) : '',
-                    link: toSitePath(post.guid, `/blog/${post.post_name}`),
+                    link: post.guid || `/blog/${post.post_name}`,
                     slug: post.post_name
                 }));
         }

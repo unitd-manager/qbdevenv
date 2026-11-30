@@ -319,7 +319,7 @@ const footerCommonCTAData = {
     'Agentic AI is not chatbots or copilots. It’s an operating model where AI doesn’t just assist, it acts. It understands the work, makes the decision, and executes the task across your existing systems. It doesn’t stop at an insight, it completes the job.<br/><br/><strong><b>This is the shift from “How can AI help?” to “Let AI do it.”</b></strong>',
   cta_button: {
     title: 'Explore Agentic AI Workflows',
-    url: '/services/agentic-ai-workflows',
+    url: 'https://qbdevweb.unitdtechnologies.com/services/agentic-ai-workflows',
     target: '_self',
   },
   padding: {
