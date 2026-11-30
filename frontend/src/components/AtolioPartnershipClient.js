@@ -208,7 +208,7 @@ export default function AtolioPartnershipClient({ data }) {
         : spotlight.spotlight_image;
     if (spotImg?.url) {
       return (
-        <aside className={s.spotlightImage}>
+        <aside className={s.heroImageCard}>
           <img src={spotImg.url} alt={spotImg.alt || spotlight.spotlight_title || ''} />
         </aside>
       );
@@ -240,14 +240,15 @@ export default function AtolioPartnershipClient({ data }) {
     return (
     <section key={key} className={`${s.hero} ${hasImg ? s.heroHasImage : ''}`}>
       {hasImg && (
-        <div
-          className={s.heroBgImage}
-          style={{ backgroundImage: `linear-gradient(rgba(11,17,32,.62), rgba(11,17,32,.62)), url("${heroImg.url}")` }}
-          role="img"
-          aria-label={heroImg.alt || hero?.hero_headline || ''}
-        >
-          <div className={s.heroBgBlur} style={{ backgroundImage: `url("${heroImg.url}")` }} />
-          <div className={s.heroBgFull} style={{ backgroundImage: `url("${heroImg.url}")` }} />
+        <div className={s.heroBgImage} role="img" aria-label={heroImg.alt || hero?.hero_headline || ''}>
+          <div className={s.heroBgCard}>
+            <div className={s.heroBgFrame}>
+              <div className={s.heroBgPhoto}>
+                <img src={heroImg.url} alt={heroImg.alt || hero?.hero_headline || ''} />
+                <span className={s.heroBgShine} aria-hidden="true" />
+              </div>
+            </div>
+          </div>
         </div>
       )}
       <div className={s.heroInner}>
