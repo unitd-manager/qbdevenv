@@ -111,7 +111,7 @@ export default function AboutNewClient() {
   return (
     <div className="qb-about">
       <section className="hero">
-        {/* Sample hero video: slow-zoom montage of the existing About page photos. Swap for approved team footage. */}
+        {/* Sample hero video: fast-cut montage of existing About page photos, used to test performance. Swap for the final team video. */}
         <video className="hero-video" autoPlay muted loop playsInline preload="metadata" poster="/assets/video/about-hero-poster.jpg" aria-hidden="true" tabIndex={-1}>
           <source src="/assets/video/about-hero.mp4" type="video/mp4" />
         </video>
