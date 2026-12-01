@@ -8,6 +8,7 @@ import {
 } from '@/lib/page-layout-utils';
 import { generatePageMetadatas, getStructuredData } from '@/lib/rankmath-utils';
 import StructuredData from '@/components/Common/StructuredData';
+import HomeEventPopup from '@/components/Common/HomeEventPopup';
 import NewHomeStaticPage from './new-home-static/page';
 
 const slug = 'home';
@@ -30,6 +31,7 @@ export default async function HomePage() {
       return (
         <DivTag className="home-page">
           <StructuredData data={structuredData} />
+          <HomeEventPopup />
           {pageSections.map((section, index) => {
             // Dynamically get the component based on section type
             const sectionType = section.acf_fc_layout;
@@ -54,6 +56,7 @@ export default async function HomePage() {
       return (
         <DivTag className="home-page">
           <StructuredData data={structuredData} />
+          <HomeEventPopup />
           <DivTag className="d-flex flex-column justify-content-center align-items-center text-center min-vh-100">
             <H1Tag>Welcome</H1Tag>
             <PTag>Content is being updated. Please check back soon.</PTag>
@@ -70,7 +73,7 @@ export default async function HomePage() {
 
     return (
       <DivTag className="home-page">
-        
+        <HomeEventPopup />
         <NewHomeStaticPage/>
       </DivTag>
     );

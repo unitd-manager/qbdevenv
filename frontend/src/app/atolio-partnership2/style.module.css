@@ -480,12 +480,12 @@
 }
 
 
-/* HERO IMAGE - picture covers the whole hero, white diagonal panel on the left */
+/* HERO with a picture (blog pages): original navy diagonal + the FULL picture in a photo card with caption bar. */
 .heroHasImage {
   position: relative;
   background: var(--white);
   padding: 56px 5.5%;
-  min-height: min(56.25vw, 880px);   /* 16:9, same as the thumbnail, so almost nothing is cropped top/bottom */
+  min-height: min(52vw, 740px);
   display: flex;
   align-items: center;
   overflow: hidden;
@@ -493,23 +493,104 @@
 .heroHasImage::before,
 .heroHasImage::after { display: none; }
 
-/* The picture fills the whole hero; clip-path leaves the white diagonal on the left */
+/* navy diagonal panel (same look as the press-release hero) */
 .heroBgImage {
   position: absolute;
   inset: 0;
   z-index: 1;
-  overflow: hidden;
-  background-image: none !important;
-  clip-path: polygon(56% 0, 100% 0, 100% 100%, 35% 100%);
+  background:
+    radial-gradient(circle at 88% 12%, rgba(255, 119, 5, 0.38), transparent 34%),
+    linear-gradient(140deg, var(--navy), var(--navy2));
+  clip-path: polygon(50% 0, 100% 0, 100% 100%, 36% 100%);
 }
-.heroBgFull {
+
+/* position wrapper (keeps the card inside the navy area, never touching the white part) */
+.heroBgCard {
   position: absolute;
-  inset: 0;
-  background-size: cover !important;
-  background-position: center !important;
-  background-repeat: no-repeat !important;
+  top: 50%;
+  left: 54%;
+  right: 4%;
+  transform: translateY(-50%);
 }
-.heroBgBlur { display: none; }     /* not needed in this layout */
+/* soft orange glow behind the card */
+.heroBgCard::before {
+  content: '';
+  position: absolute;
+  inset: 12% -4% -8% 4%;
+  background: radial-gradient(ellipse at center, rgba(255, 119, 5, 0.45), transparent 68%);
+  filter: blur(34px);
+  z-index: 0;
+  animation: heroGlow 6s ease-in-out infinite;
+  pointer-events: none;
+}
+
+/* the photo card: entrance + gentle floating + hover lift */
+.heroBgFrame {
+  position: relative;
+  z-index: 1;
+  padding: 10px;
+  border-radius: 20px;
+  background: var(--white);
+  box-shadow: 0 30px 70px rgba(0, 0, 0, 0.5);
+  animation: heroCardIn 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both, heroFloat 7s ease-in-out 1s infinite;
+  transition: box-shadow 0.35s ease;
+}
+.heroBgFrame:hover {
+  animation-play-state: running, paused;
+  box-shadow: 0 40px 90px rgba(0, 0, 0, 0.6);
+}
+
+.heroBgPhoto {
+  position: relative;
+  overflow: hidden;
+  border-radius: 12px;
+  line-height: 0;
+  background: var(--navy2);
+}
+.heroBgPhoto img {
+  display: block;
+  width: 100%;
+  height: auto;            /* original ratio, nothing is cropped */
+  max-height: 520px;       /* very tall pictures stay inside the panel */
+  object-fit: contain;
+  margin: 0 auto;
+  transition: transform 0.8s ease;
+}
+.heroBgFrame:hover .heroBgPhoto img { transform: scale(1.04); }
+
+/* light sweep across the picture */
+.heroBgShine {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -60%;
+  width: 40%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+  transform: skewX(-18deg);
+  animation: heroShine 5.5s ease-in-out 1.6s infinite;
+  pointer-events: none;
+}
+
+@keyframes heroCardIn {
+  from { opacity: 0; transform: translateY(34px) scale(0.97); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes heroFloat {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-8px); }
+}
+@keyframes heroShine {
+  0%, 55% { left: -60%; }
+  100%    { left: 140%; }
+}
+@keyframes heroGlow {
+  0%, 100% { opacity: 0.55; }
+  50%      { opacity: 0.95; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .heroBgFrame, .heroBgShine, .heroBgCard::before { animation: none; }
+  .heroBgPhoto img { transition: none; }
+}
 
 .heroHasImage .heroInner {
   position: relative;
@@ -523,10 +604,11 @@
 .heroHasImage .heroSummary { max-width: 32vw; }
 .heroHasImage .metaRow { max-width: 30vw; }
 
-
-/* Responsive */
 @media (max-width: 1080px) {
-  .heroHasImage { display: block; min-height: 0; padding: 52px 5% calc(56.25vw + 32px); }
-  .heroBgImage { clip-path: none; inset: auto 0 0; height: 56.25vw; }
-  .heroHasImage .heroInner > div:first-child { max-width: none; }
+  .heroHasImage { display: block; min-height: 0; padding: 52px 5% calc(56.25vw + 110px); }
+  .heroBgImage { clip-path: none; inset: auto 0 0 0; height: calc(56.25vw + 70px); }
+  .heroBgCard { left: 5%; right: 5%; top: 50%; }
+  .heroHasImage .heroInner > div:first-child,
+  .heroHasImage .heroSummary,
+  .heroHasImage .metaRow { max-width: none; }
 }

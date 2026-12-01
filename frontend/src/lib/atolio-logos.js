@@ -14,10 +14,17 @@ export async function fetchAtolioPost(slug) {
     const data = await res.json();
     const post = data?.[0] || null;
     if (!post?.acf?.atolio?.length) return null;
-    // If Spotlight Image is empty, fall back to the post's Featured Image (thumbnail)
-    const spot = post.acf.atolio.find((l) => l.acf_fc_layout === 'spotlight_');
+    // Hero picture = the post's Featured Image (the same thumbnail shown on the blog list / home page).
+    // If there is no Featured Image, the "Spotlight Image" field is used instead.
     const feat = post._embedded?.['wp:featuredmedia']?.[0]?.source_url;
-    if (spot && !spot.spotlight_image && feat) spot.spotlight_image = { url: feat };
+    if (feat) {
+      let spot = post.acf.atolio.find((l) => l.acf_fc_layout === 'spotlight_');
+      if (!spot) {
+        spot = { acf_fc_layout: 'spotlight_' };
+        post.acf.atolio.push(spot);
+      }
+      spot.spotlight_image = { url: feat, alt: post._embedded['wp:featuredmedia'][0].alt_text || '' };
+    }
     return post;
   } catch (error) {
     console.error('Error fetching Atolio post:', error);
