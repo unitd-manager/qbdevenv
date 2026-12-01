@@ -49,7 +49,7 @@
 .chevron { margin-left: auto; color: var(--orange); font-size: 22px; line-height: 1; }
 .detail { min-height: 365px; border: 1px solid var(--border); border-radius: 16px; padding: 30px; background: var(--cream); }
 .detailIcon { display: flex; align-items: center; justify-content: center; width: 55px; height: 55px; margin-bottom: 15px; border-radius: 10px; background: #fff; color: #d05f00; }
-.detail h3 { margin: 10px 0; font-size: 28px; line-height: 1.2; }
+.detail h3 { margin: 10px 0; font-size: 28px; line-height: 1.2; color: var(--ink); letter-spacing: normal; }
 .detail p, .serviceCard p, .servicesSection > .container > p, .contactSection p { color: var(--muted); }
 .detail > p { font-size: 16px; }
 .detail ul { padding-left: 20px; color: #334155; }
