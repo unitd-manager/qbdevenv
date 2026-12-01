@@ -2,6 +2,22 @@
 
 import { fetchCategoryBySlug } from "./wordpress";
 
+// Rank Math returns canonical/og:url on the WordPress host (admin.qbotica.com).
+// Point them at the website so Google and share previews don't open the CMS page.
+function toSiteUrl(link) {
+  if (!link || typeof link !== 'string') return link;
+  const base = (process.env.NEXT_PUBLIC_SITE_URL || '').trim().replace(/\/$/, '');
+  if (!base) return link;
+  try {
+    const url = new URL(link);
+    if (url.host !== 'admin.qbotica.com') return link;
+    const path = /^\/home\/?$/.test(url.pathname) ? '/' : url.pathname;
+    return `${base}${path}${url.search}${url.hash}`;
+  } catch {
+    return link;
+  }
+}
+
 /**
  * Parse Rank Math response with comprehensive error handling
  */
@@ -114,7 +130,7 @@ export function toNextJSMetadata(parsedData, fallback = {}) {
     openGraph: {
       title: parsedData.openGraph.title || title,
       description: parsedData.openGraph.description || description,
-      url: parsedData.openGraph.url || fallback.url,
+      url: toSiteUrl(parsedData.openGraph.url) || fallback.url,
       siteName: parsedData.openGraph.site_name || fallback.siteName,
       type: parsedData.openGraph.type || 'website',
       locale: parsedData.openGraph.locale || 'en_US',
@@ -163,7 +179,7 @@ export function toNextJSMetadata(parsedData, fallback = {}) {
 
     // Canonical URL
     alternates: {
-      canonical: parsedData.canonical || fallback.canonical
+      canonical: toSiteUrl(parsedData.canonical) || fallback.canonical
     },
 
     // Additional meta tags

@@ -33,6 +33,11 @@ const nextConfig = {
     ,
     {
       protocol: 'https',
+      hostname: 'admin.qbotica.com',
+      pathname: '/**',
+    },
+    {
+      protocol: 'https',
       hostname: 'toppng.com',
       pathname: '/**',
     }
