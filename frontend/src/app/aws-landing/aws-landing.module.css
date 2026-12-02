@@ -19,9 +19,11 @@
 .hero { position: relative; isolation: isolate; overflow: hidden; padding: 56px 0 32px; background: radial-gradient(ellipse at 50% 110%, #ffc68a 0%, transparent 57%), radial-gradient(ellipse at 12% 85%, #f6a34e 0%, transparent 52%), linear-gradient(165deg, #a94000 0%, #c65300 30%, #e97513 72%, #f9ad61 100%); color: #fff; }
 .hero::before { position: absolute; z-index: -1; inset: 0; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.65'/%3E%3C/svg%3E"); content: ""; opacity: .13; pointer-events: none; }
 .hero .container { display: flex; flex-direction: column; align-items: center; gap: 34px; text-align: center; }
-.heroCopy { max-width: 1000px; }
+.heroCopy { width: 100%; max-width: 1180px; }
 .heroEyebrow { display: inline-block; border: 1px solid #ffffff70; border-radius: 30px; padding: 6px 15px; background: #ffffff18; color: #fff; font-size: 12px; font-weight: 600; }
-.hero h1 { margin: 22px 0; font-family: Georgia, "Times New Roman", serif; font-size: clamp(43px, 6.2vw, 82px); font-weight: 400; letter-spacing: -.045em; line-height: 1.02; }
+
+.hero h1 { margin: 22px 0; font-family: Georgia, "Times New Roman", serif; font-size: clamp(43px, 8.5vw, 102px); font-weight: 400; letter-spacing: -.045em; line-height: 1.02; }
+
 .heroCopy > p { max-width: 690px; margin: 0 auto; color: #fff; font-size: 18px; }
 .actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; margin-top: 25px; }
 .heroPrimary, .heroSecondary, .contactButton { display: inline-flex; align-items: center; justify-content: center; gap: 9px; border: 1px solid transparent; border-radius: 40px; padding: 13px 22px; font-size: 14px; font-weight: 700; }

@@ -3,6 +3,8 @@
 import styles from './Featured.module.css';
 import { FEATURED } from '../_data/featured';
 
+const meetingUrl = 'https://meetings.hubspot.com/maheshv';
+
 /*
  * Featured spotlight panel.
  *
@@ -36,6 +38,7 @@ export default function Featured({ current, resources = [], featured = {} }) {
   const title = wp.title || latest?.title || template.title;
   const text = wp.text || latest?.desc || template.text;
   const url = wp.url || latest?.url || template.url;
+  const bannerUrl = current === 'all' ? meetingUrl : url;
   // Panel photo is picked by the editor per tab in WP admin (insights_featured
   // -> image), not tied to any one post - falls back to the CSS gradient when
   // it's unset.
@@ -73,14 +76,13 @@ export default function Featured({ current, resources = [], featured = {} }) {
           )}
 
           {imageOnly ? (
-            // Whole banner is the click target - wp-admin link if set,
-            // otherwise the static default in _data/featured.js.
-            url && url !== '#' && (
+            // The "What's new" banner links to the meeting page; Media keeps its configured URL.
+            bannerUrl && bannerUrl !== '#' && (
               <a
                 className={styles.featureCover}
-                href={url}
+                href={bannerUrl}
                 aria-label={title}
-                {...(url.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                {...(bannerUrl.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
               />
             )
           ) : (

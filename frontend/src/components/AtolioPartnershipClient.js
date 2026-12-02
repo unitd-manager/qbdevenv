@@ -241,11 +241,13 @@ export default function AtolioPartnershipClient({ data }) {
     <section key={key} className={`${s.hero} ${hasImg ? s.heroHasImage : ''}`}>
       {hasImg && (
         <div className={s.heroBgImage} role="img" aria-label={heroImg.alt || hero?.hero_headline || ''}>
+          <div className={s.heroBgBackdrop} aria-hidden="true">
+            <img src={heroImg.url} alt="" />
+          </div>
           <div className={s.heroBgCard}>
             <div className={s.heroBgFrame}>
               <div className={s.heroBgPhoto}>
                 <img src={heroImg.url} alt={heroImg.alt || hero?.hero_headline || ''} />
-                <span className={s.heroBgShine} aria-hidden="true" />
               </div>
             </div>
           </div>

@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
 import { ArrowRight, CalendarDays, MapPin, X } from 'lucide-react';
 import styles from './HomeEventPopup.module.css';
 
@@ -77,11 +78,11 @@ export default function HomeEventPopup() {
 
           <div className={styles.eyebrow}>
             <span className={styles.eventIcon}><CalendarDays size={16} aria-hidden="true" /></span>
-            <span>MEET THE TEAM</span>
+            <span>UPCOMING EVENT</span>
           </div>
-          <h2 id="home-event-title">Meet the Team</h2>
+          <h2 id="home-event-title">Explore Qbotica on AWS Marketplace</h2>
           <p id="home-event-description" className={styles.description}>
-            Mahesh &amp; Sathya are heading to Las Vegas.
+            Discover our AI-powered automation solutions.
           </p>
 
           <div className={styles.eventMeta}>
@@ -94,9 +95,9 @@ export default function HomeEventPopup() {
             <span>AWS re:Invent | Las Vegas</span>
           </div>
 
-          <a className={styles.cta} href="https://qbotica.com/newsroom">
-            Let&apos;s Connect <ArrowRight size={16} aria-hidden="true" />
-          </a>
+          <Link className={styles.cta} href="/aws-landing" onClick={dismissPopup}>
+            Explore AWS Marketplace <ArrowRight size={16} aria-hidden="true" />
+          </Link>
         </div>
       </section>
     </div>
