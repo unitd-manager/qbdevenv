@@ -1,9 +1,9 @@
 /*!*************************************************************************************************************************************************************************************************************************************************************************************!*\
-  !*** css ./node_modules/next/dist/build/webpack/loaders/css-loader/src/index.js??ruleSet[1].rules[14].oneOf[5].use[2]!./node_modules/next/dist/build/webpack/loaders/postcss-loader/src/index.js??ruleSet[1].rules[14].oneOf[5].use[3]!./src/app/gitex-global-2026/page.module.css ***!
+  !*** css ./node_modules/next/dist/build/webpack/loaders/css-loader/src/index.js??ruleSet[1].rules[14].oneOf[5].use[2]!./node_modules/next/dist/build/webpack/loaders/postcss-loader/src/index.js??ruleSet[1].rules[14].oneOf[5].use[3]!./src/app/gitex-global/page.module.css ***!
   \*************************************************************************************************************************************************************************************************************************************************************************************/
 @font-face {
   font-family: GitexInstrument;
-  src: url('/assets/gitex-global-2026/instrument-serif-regular.woff2') format('woff2');
+  src: url('/assets/gitex-global/instrument-serif-regular.woff2') format('woff2');
   font-style: normal;
   font-weight: 400;
   font-display: swap;
@@ -11,7 +11,7 @@
 
 @font-face {
   font-family: GitexInstrument;
-  src: url('/assets/gitex-global-2026/instrument-serif-italic.woff2') format('woff2');
+  src: url('/assets/gitex-global/instrument-serif-italic.woff2') format('woff2');
   font-style: italic;
   font-weight: 400;
   font-display: swap;
@@ -19,7 +19,7 @@
 
 @font-face {
   font-family: GitexInter;
-  src: url('/assets/gitex-global-2026/inter-regular.woff2') format('woff2');
+  src: url('/assets/gitex-global/inter-regular.woff2') format('woff2');
   font-style: normal;
   font-weight: 400 900;
   font-display: swap;

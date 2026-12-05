@@ -9,7 +9,7 @@ import {
 } from 'lucide-react';
 import styles from './page.module.css';
 
-const assets = '/assets/gitex-global-2026/';
+const assets = '/assets/gitex-global/';
 const meetingUrl = 'https://meetings.hubspot.com/enterprisedemo/solution-consultation';
 const eventStart = Date.UTC(2026, 11, 7, 20, 0, 0);
 const eventEnd = Date.UTC(2026, 11, 11, 20, 0, 0);

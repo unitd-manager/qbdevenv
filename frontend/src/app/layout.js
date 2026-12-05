@@ -10,7 +10,6 @@ import './styles/custom-responsive.css';
 import { fetchThemeSettings, fetchMenus, fetchPageBySlug } from '@/lib/wordpress'
 import Header from '@/components/Common/Header'
 import Footer from '@/components/Common/Footer'
-import BackToTopButton from '@/components/Common/BackToTopButton'
 import ClientScripts from '@/components/Common/ClientScripts'
 
 const inter = Inter({
@@ -200,7 +199,6 @@ export default async function RootLayout({ children }) {
             fourth: fourthFooterMenu
           }}
         />
-        <BackToTopButton />
         <ClientScripts footerScript={themeSettings?.footer_script} />
       </body>
     </html>
