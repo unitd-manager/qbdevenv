@@ -78,17 +78,12 @@ export default function HomeEventPopup() {
 
           <div className={styles.eyebrow}>
             <span className={styles.eventIcon}><CalendarDays size={16} aria-hidden="true" /></span>
-            <span>UPCOMING EVENT</span>
+            <span>AWS RE:INVENT</span>
           </div>
           <h2 id="home-event-title">Explore Qbotica on AWS Marketplace</h2>
           <p id="home-event-description" className={styles.description}>
             Discover our AI-powered automation solutions.
           </p>
-
-          <div className={styles.eventMeta}>
-            <CalendarDays size={16} aria-hidden="true" />
-            <span>Nov 30 – Dec 4, 2026</span>
-          </div>
 
           <div className={styles.locationMeta}>
             <MapPin size={16} aria-hidden="true" />

@@ -3,7 +3,7 @@
   z-index: 1200;
   right: 22px;
   bottom: 22px;
-  width: min(390px, calc(100vw - 32px));
+  width: min(350px, calc(100vw - 32px));
   pointer-events: none;
   animation: fadeIn 180ms ease-out both;
 }
@@ -42,7 +42,7 @@
 .content {
   position: relative;
   z-index: 1;
-  padding: 24px 24px 22px;
+  padding: 20px 20px 18px;
   color: #fff;
 }
 
@@ -97,7 +97,7 @@
 .content h2 {
   margin: 0;
   color: #fff;
-  font-size: 25px;
+  font-size: 22px;
   font-weight: 800;
   letter-spacing: -0.035em;
   line-height: 1.15;
@@ -111,19 +111,6 @@
   line-height: 1.6;
 }
 
-.eventMeta {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 8px;
-  padding-top: 13px;
-  border-top: 1px solid rgba(255, 255, 255, 0.12);
-  color: rgba(255, 255, 255, 0.82);
-  font-size: 12px;
-  font-weight: 650;
-}
-
-.eventMeta svg,
 .locationMeta svg {
   flex: 0 0 auto;
   color: #ff9a4d;
@@ -180,7 +167,7 @@
   }
 
   .content {
-    padding: 22px 20px 20px;
+    padding: 18px 16px 16px;
   }
 }
 

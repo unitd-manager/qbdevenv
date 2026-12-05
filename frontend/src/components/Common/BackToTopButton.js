@@ -1,22 +1,31 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import styles from "./BackToTopButton.module.css";
 
 export default function BackToTopButton() {
   const [visible, setVisible] = useState(false);
+  const pathname = usePathname();
+  const hiddenOnGitex = pathname?.replace(/\/+$/, "") === "/gitex-global-2026";
 
   useEffect(() => {
+    if (hiddenOnGitex) {
+      setVisible(false);
+      return;
+    }
+
     const handleScroll = () => {
       setVisible(window.scrollY > 300);
     };
 
+    handleScroll();
     window.addEventListener("scroll", handleScroll);
 
     return () => {
       window.removeEventListener("scroll", handleScroll);
     };
-  }, []);
+  }, [hiddenOnGitex]);
 
   const scrollToTop = () => {
     window.scrollTo({
@@ -24,6 +33,10 @@ export default function BackToTopButton() {
       behavior: "smooth",
     });
   };
+
+  if (hiddenOnGitex) {
+    return null;
+  }
 
   return (
     <button
