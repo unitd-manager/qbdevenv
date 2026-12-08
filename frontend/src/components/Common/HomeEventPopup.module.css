@@ -8,15 +8,28 @@
   animation: fadeIn 180ms ease-out both;
 }
 
+.popupStack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 12px;
+}
+
 .dialog {
   position: relative;
   overflow: hidden;
+  width: 100%;
   border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 18px;
   background: linear-gradient(145deg, #0b1930 0%, #112c51 100%);
   box-shadow: 0 18px 48px rgba(5, 16, 34, 0.34);
   pointer-events: auto;
   animation: slideIn 260ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.awsDialog {
+  width: 88%;
+  border-radius: 14px;
 }
 
 .dialog::before {
@@ -46,6 +59,10 @@
   color: #fff;
 }
 
+.awsDialog .content {
+  padding: 15px 16px 14px;
+}
+
 .closeButton {
   position: absolute;
   top: 18px;
@@ -60,6 +77,13 @@
   color: rgba(255, 255, 255, 0.8);
   cursor: pointer;
   transition: background 160ms ease, color 160ms ease;
+}
+
+.awsDialog .closeButton {
+  top: 12px;
+  right: 12px;
+  width: 26px;
+  height: 26px;
 }
 
 .closeButton:hover {
@@ -84,6 +108,12 @@
   letter-spacing: 0.1em;
 }
 
+.awsDialog .eyebrow {
+  gap: 7px;
+  margin-bottom: 10px;
+  font-size: 9px;
+}
+
 .eventIcon {
   display: grid;
   width: 28px;
@@ -92,6 +122,12 @@
   border-radius: 9px;
   background: #f47b20;
   color: #fff;
+}
+
+.awsDialog .eventIcon {
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
 }
 
 .content h2 {
@@ -103,12 +139,22 @@
   line-height: 1.15;
 }
 
+.awsDialog .content h2 {
+  padding-right: 12px;
+  font-size: 17px;
+}
+
 .description {
   max-width: 290px;
   margin: 9px 0 18px;
   color: rgba(255, 255, 255, 0.68);
   font-size: 13px;
   line-height: 1.6;
+}
+
+.awsDialog .description {
+  margin: 6px 0 11px;
+  font-size: 12px;
 }
 
 .locationMeta svg {
@@ -142,6 +188,12 @@
   transition: background 160ms ease, transform 160ms ease, box-shadow 160ms ease;
 }
 
+.awsDialog .cta {
+  min-height: 34px;
+  padding: 0 12px;
+  font-size: 11px;
+}
+
 .cta:hover {
   transform: translateY(-1px);
   background: #ff8b38;
@@ -166,8 +218,16 @@
     width: calc(100vw - 32px);
   }
 
+  .popupStack {
+    gap: 10px;
+  }
+
   .content {
     padding: 18px 16px 16px;
+  }
+
+  .awsDialog .content {
+    padding: 14px 14px 13px;
   }
 }
 
