@@ -6077,6 +6077,18 @@ header.navbar .primary-btn:hover,
   padding: 60px 0px;
 }
 
+.latest-post-section .row.align-items-center {
+  flex-direction: row-reverse;
+}
+
+.latest-post-section .img-col {
+  padding-right: 0;
+}
+
+.latest-post-section .img-col + .col-md-6 {
+  padding-left: 0;
+}
+
 .latest-post-section .img-wrapper {
   max-width: 100%;
   min-height: 500px;
@@ -6088,12 +6100,18 @@ header.navbar .primary-btn:hover,
 }
 
 .latest-post-section .content-box {
-  padding-left: 50px;
+  padding: 0 50px 0 0;
 }
 
 .latest-post-section .content-box p,
 .latest-post-section .content-box h3 {
   padding-bottom: 20px;
+}
+
+@media (max-width: 767px) {
+  .latest-post-section .row.align-items-center {
+    flex-direction: column;
+  }
 }
 
 .blog-categories {
