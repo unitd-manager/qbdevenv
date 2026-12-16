@@ -6,8 +6,7 @@ import { fetchCategoryBySlug } from "./wordpress";
 // Point them at the website so Google and share previews don't open the CMS page.
 function toSiteUrl(link) {
   if (!link || typeof link !== 'string') return link;
-  const base = (process.env.NEXT_PUBLIC_SITE_URL || '').trim().replace(/\/$/, '');
-  if (!base) return link;
+  const base = (process.env.NEXT_PUBLIC_SITE_URL || 'https://www.qbotica.com').trim().replace(/\/$/, '');
   try {
     const url = new URL(link);
     if (url.host !== 'admin.qbotica.com') return link;
