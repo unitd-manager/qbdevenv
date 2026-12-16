@@ -9,6 +9,10 @@ function Reveal({ children, className = '' }) {
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
+    if (!('IntersectionObserver' in window)) {
+      setVisible(true);
+      return;
+    }
     const io = new IntersectionObserver(
       (entries) => {
         entries.forEach((e) => {
@@ -18,7 +22,7 @@ function Reveal({ children, className = '' }) {
           }
         });
       },
-      { threshold: 0.1 }
+      { threshold: 0 }
     );
     io.observe(el);
     return () => io.disconnect();
@@ -84,7 +88,7 @@ function TrimmedLogo({ src, alt }) {
   return <img src={out} alt={alt} />;
 }
 
-const BODY_TYPES = ['article', 'intro_section', 'content_section', 'outcomes', 'market_focus', 'about_companies', 'media_contact'];
+const BODY_TYPES = ['article', 'intro_section', 'content_section', 'faq_section', 'outcomes', 'market_focus', 'about_companies', 'media_contact'];
 
 // Turn the ACF layouts into page sections, keeping the order added in WordPress.
 // Consecutive body layouts are grouped into one white article card.
@@ -136,6 +140,10 @@ function formatInline(input) {
   return out;
 }
 
+function stripHeadingMarker(text) {
+  return String(text || '').replace(/^\s*#{1,6}\s+/, '').trim();
+}
+
 // Content fields: works with HTML (WYSIWYG) OR plain text.
 // Plain-text shortcuts (no HTML tags needed):
 //   blank line        -> new paragraph
@@ -152,7 +160,7 @@ function formatRich(html) {
       .split(/\n\s*\n/)
       .map((para) => {
         const txt = para.trim();
-        if (/^#{1,4}\s+/.test(txt)) return `<h3>${txt.replace(/^#{1,4}\s+/, '')}</h3>`;
+        if (/^#{1,4}\s+/.test(txt)) return `<h3>${stripHeadingMarker(txt)}</h3>`;
         // "- item" lines -> bullet list (mixed text + bullets in one block is fine)
         if (/^[-•]\s+/m.test(txt)) {
           const parts = [];
@@ -171,6 +179,12 @@ function formatRich(html) {
         return `<p>${txt.replace(/\n/g, '<br />')}</p>`;
       })
       .join('');
+  } else {
+    out = out
+      .replace(/<p(?:\s[^>]*)?>\s*#{1,4}\s+([\s\S]*?)<\/p>/gi, '<h3>$1</h3>')
+      .replace(/<(h[1-6])([^>]*)>([\s\S]*?)<\/\1>/gi, (_, tag, attrs, content) =>
+        `<${tag}${attrs}>${stripHeadingMarker(content)}</${tag}>`
+      );
   }
   out = formatInline(out);
   return out;
@@ -196,6 +210,7 @@ export default function AtolioPartnershipClient({ data }) {
   const sections = buildSections(layouts);
 
   const [openItem, setOpenItem] = useState('a0');
+  const [openFaq, setOpenFaq] = useState(null);
   const toggle = (key) => setOpenItem((prev) => (prev === key ? null : key));
 
   // Spotlight: if an image is set in the "Spotlight Image" field (blog pages) show
@@ -241,11 +256,13 @@ export default function AtolioPartnershipClient({ data }) {
     <section key={key} className={`${s.hero} ${hasImg ? s.heroHasImage : ''}`}>
       {hasImg && (
         <div className={s.heroBgImage} role="img" aria-label={heroImg.alt || hero?.hero_headline || ''}>
+          <div className={s.heroBgBackdrop} aria-hidden="true">
+            <img src={heroImg.url} alt="" />
+          </div>
           <div className={s.heroBgCard}>
             <div className={s.heroBgFrame}>
               <div className={s.heroBgPhoto}>
                 <img src={heroImg.url} alt={heroImg.alt || hero?.hero_headline || ''} />
-                <span className={s.heroBgShine} aria-hidden="true" />
               </div>
             </div>
           </div>
@@ -471,6 +488,49 @@ export default function AtolioPartnershipClient({ data }) {
             );
           })()}
           <div className={s.sectionBody} dangerouslySetInnerHTML={{ __html: formatRich(block.section_content) }} />
+        </section>
+      );
+    }
+
+    if (type === 'faq_section') {
+      const items = (block.faq_items || []).filter((f) => f.faq_question && f.faq_answer);
+      if (!items.length) return null;
+      const plain = (v) => String(v || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+      const jsonLd = {
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        mainEntity: items.map((f) => ({
+          '@type': 'Question',
+          name: plain(f.faq_question),
+          acceptedAnswer: { '@type': 'Answer', text: plain(f.faq_answer) },
+        })),
+      };
+      return (
+        <section key={idx} className={s.articleSection}>
+          <h2 className={s.sectionTitle}>{stripHeadingMarker(block.faq_title) || 'Frequently Asked Questions'}</h2>
+          <div className={s.accordionWrap}>
+            {items.map((f, i) => {
+              const key = `${idx}-${i}`;
+              const isOpen = openFaq === key;
+              return (
+                <div key={key} className={`${s.accordion} ${isOpen ? s.accordionActive : ''}`}>
+                  <button
+                    type="button"
+                    className={`${s.accordionHeader} ${s.faqHeader}`}
+                    aria-expanded={isOpen}
+                    onClick={() => setOpenFaq((prev) => (prev === key ? null : key))}
+                  >
+                    <div className={s.accordionHeaderLeft}>{stripHeadingMarker(f.faq_question)}</div>
+                    <div className={s.accordionIcon}>+</div>
+                  </button>
+                  <div className={s.accordionContent}>
+                    <div dangerouslySetInnerHTML={{ __html: formatRich(f.faq_answer) }} />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+          <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
         </section>
       );
     }

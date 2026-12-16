@@ -285,7 +285,12 @@ async function getBlogResources() {
   const pages = await Promise.all(
     [1, 2].map((page) => fetchPosts({ per_page: 100, page }))
   );
-  return pages.flat().map(normalizeBlogPost);
+  return pages
+    .flat()
+    // Posts built with the Atolio-style design (ACF "atolio" layouts) are standalone
+    // pages reached by their own link, so they are not listed as cards on the newsroom page.
+    .filter((post) => !post?.acf?.atolio?.length)
+    .map(normalizeBlogPost);
 }
 
 // ---------------------------------------------------------------------------
