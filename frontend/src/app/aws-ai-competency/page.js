@@ -1,8 +1,10 @@
 import AwsAiCompetencyClient from './AwsAiCompetencyClient';
 import './aws-ai-competency.css';
 
-// Fully static page: no WordPress fetch at build time
-export const revalidate = false;
+// Render per request: the site's CSP middleware adds a fresh nonce to every response,
+// and Next.js can only put that nonce on its <script> tags when the page is rendered dynamically.
+// A prerendered (static) page has no nonce, so the browser blocks its JS.
+export const dynamic = 'force-dynamic';
 
 export const metadata = {
   title: 'AWS AI Competency | qBotica',
