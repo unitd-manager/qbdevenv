@@ -602,6 +602,12 @@ header.navbar .container {
   display: block;
 }
 
+.primary-menu .dropdown-mega:hover>.dropdown-menu {
+  visibility: visible;
+  opacity: 1;
+  display: block;
+}
+
 .primary-menu .dropdown-menu {
   position: absolute;
   list-style: none;

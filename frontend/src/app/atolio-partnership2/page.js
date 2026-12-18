@@ -8,20 +8,25 @@ const WP_API = (process.env.WP_API_URL || 'https://qbadevadmin.unitdtechnologies
   .replace(/\/+$/, '');
 
 async function getData() {
+  const wpUrl = (process.env.NEXT_PUBLIC_WP_URL || process.env.WP_URL || 'https://admin.qbotica.com').trim().replace(/\/+$/, '');
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 10000);
+
   try {
-    const res = await fetch(`${WP_API}/wp/v2/pages/12000?acf_format=standard`, {
-      next: { revalidate: 60 },
-      // Stop a slow or unreachable WordPress from hanging or failing the whole build
-      signal: AbortSignal.timeout(8000),
-    });
+    const res = await fetch(
+      `${wpUrl}/wp-json/wp/v2/pages/12000?acf_format=standard`,
+      { next: { revalidate: 60 }, signal: controller.signal }
+    );
     if (!res.ok) {
-      console.error(`[atolio-partnership2] WP API responded ${res.status}`);
-      return null;
+      console.warn(`Atolio partnership API returned ${res.status}`);
+      return {};
     }
-    return await res.json();
-  } catch (err) {
-    console.error('[atolio-partnership2] WP fetch failed:', err?.cause?.code || err.message);
-    return null;
+    return res.json();
+  } catch (error) {
+    console.warn('Atolio partnership API unavailable during build:', error?.message || error);
+    return {};
+  } finally {
+    clearTimeout(timeoutId);
   }
 }
 
