@@ -49,6 +49,7 @@ export default async function HomePage() {
       );
     }
 
+    
     // Fallback to old layouts system (backward compatibility)
     if (!pageData || !pageData.acf || !pageData.acf.layouts?.length) {
       return (
