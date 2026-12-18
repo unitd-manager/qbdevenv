@@ -8,7 +8,7 @@ import { ArrowRight } from '@/components/Common/Icons';
 import StructuredData from '@/components/Common/StructuredData';
 import { notFound } from 'next/navigation';
 import AtolioPartnershipClient from '@/components/AtolioPartnershipClient';
-import { fetchAtolioPost, attachTrimmedLogos } from '@/lib/atolio-logos';
+import { fetchAtolioPost, attachTrimmedLogos, attachRelatedPosts } from '@/lib/atolio-logos';
 
 const parent_path = '';
 
@@ -28,6 +28,7 @@ export default async function SingleBlogPage({ params }) {
   const atolioPost = await fetchAtolioPost(slug);
   if (atolioPost) {
     await attachTrimmedLogos(atolioPost);
+    await attachRelatedPosts(atolioPost);
     let atolioStructuredData = null;
     try {
       const atolioMetadata = await generatePageMetadatas(slug, 'post', parent_path, {});

@@ -250,7 +250,7 @@ function getBlogTabs(categories, posts) {
   ];
 }
 
-function normalizeBlogPost(post, index) {
+function normalizeBlogPost(post, index) {.
   const terms = post._embedded?.['wp:term']?.[0] || [];
   const subcats = terms.map((t) => t.slug);
   const visible = terms.filter((t) => !HIDDEN_CATEGORY_SLUGS.has(t.slug));

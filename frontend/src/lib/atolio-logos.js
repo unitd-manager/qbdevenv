@@ -72,3 +72,70 @@ export async function attachTrimmedLogos(post) {
     hero.partner_2_logo_src = await trimLogo(hero.partner_2_logo.url);
   }
 }
+
+// ---------------------------------------------------------------------------
+// Related Blog Posts (automatic).
+// If the "Related News" row on a blog has NO articles added, the page shows the
+// newest posts from the same category automatically (falls back to latest posts).
+// ---------------------------------------------------------------------------
+function decodeEntities(str) {
+  return String(str || '')
+    .replace(/<[^>]+>/g, '')
+    .replace(/&#(\d+);/g, (m, n) => String.fromCharCode(Number(n)))
+    .replace(/&#x([0-9a-f]+);/gi, (m, h) => String.fromCharCode(parseInt(h, 16)))
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&quot;/g, '"')
+    .replace(/&apos;/g, "'")
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&amp;/g, '&')
+    .trim();
+}
+
+function toRelatedCard(p) {
+  const media = p._embedded?.['wp:featuredmedia']?.[0];
+  const cats = p._embedded?.['wp:term']?.[0] || [];
+  const cat = cats.find((c) => c?.slug !== 'uncategorized') || null;
+  return {
+    id: p.id,
+    title: decodeEntities(p.title?.rendered),
+    url: `/blog/${p.slug}`,
+    image: media?.source_url || '',
+    tag: cat?.name ? decodeEntities(cat.name) : 'Blog',
+  };
+}
+
+async function fetchPosts(query) {
+  try {
+    const res = await fetch(
+      `${WP_API}/wp/v2/posts?status=publish&_embed=wp:featuredmedia,wp:term&orderby=date&order=desc&${query}`,
+      { next: { revalidate: 60 } }
+    );
+    if (!res.ok) return [];
+    const list = await res.json();
+    return Array.isArray(list) ? list : [];
+  } catch (error) {
+    console.error('Related posts fetch failed:', error?.message);
+    return [];
+  }
+}
+
+export async function attachRelatedPosts(post, limit = 3) {
+  try {
+    const rel = post?.acf?.atolio?.find((l) => l.acf_fc_layout === 'related_news');
+    if (!rel || (rel.related_articles || []).some((a) => a?.article_title)) return; // manual list wins
+    const cats = (post.categories || []).filter((id) => id && id !== 1); // 1 = Uncategorized
+    let picks = [];
+    if (cats.length) {
+      picks = await fetchPosts(`categories=${cats.join(',')}&exclude=${post.id}&per_page=${limit + 2}`);
+    }
+    if (picks.length < limit) {
+      const have = new Set([post.id, ...picks.map((p) => p.id)]);
+      const more = await fetchPosts(`exclude=${post.id}&per_page=${limit + 4}`);
+      picks = picks.concat(more.filter((p) => !have.has(p.id)));
+    }
+    post.relatedPosts = picks.slice(0, limit).map(toRelatedCard);
+  } catch (error) {
+    console.error('attachRelatedPosts error:', error);
+  }
+}

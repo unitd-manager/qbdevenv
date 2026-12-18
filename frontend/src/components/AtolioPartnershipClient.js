@@ -88,7 +88,7 @@ function TrimmedLogo({ src, alt }) {
   return <img src={out} alt={alt} />;
 }
 
-const BODY_TYPES = ['article', 'intro_section', 'content_section', 'faq_section', 'outcomes', 'market_focus', 'about_companies', 'media_contact'];
+const BODY_TYPES = ['article', 'intro_section', 'content_section', 'faq_section', 'outcomes', 'market_focus', 'about_companies', 'media_contact', 'image_section', 'author_box', 'case_study'];
 
 // Turn the ACF layouts into page sections, keeping the order added in WordPress.
 // Consecutive body layouts are grouped into one white article card.
@@ -123,7 +123,37 @@ function buildSections(layouts) {
   return sections;
 }
 
-function formatInline(input) {
+// ---- links / images helpers ------------------------------------------------
+const escAttr = (v) => String(v || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+
+// internal link = starts with "/" or "#" or points to qbotica.com -> opens in the same tab
+const isInternalUrl = (u) =>
+  /^\/(?!\/)/.test(u) || /^#/.test(u) || /^(https?:)?\/\/(www\.)?qbotica\.com(\/|$|[?#])/i.test(u);
+
+// attributes for an <a> written as an HTML string
+const htmlLinkAttrs = (u) => {
+  if (/^(mailto:|tel:)/i.test(u) || isInternalUrl(u)) return `href="${escAttr(u)}"`;
+  return `href="${escAttr(u)}" target="_blank" rel="noopener noreferrer"`;
+};
+
+// props for a React <a>
+const linkProps = (u) => {
+  const url = u || '#';
+  if (/^(mailto:|tel:)/i.test(url) || isInternalUrl(url)) return { href: url };
+  return { href: url, target: '_blank', rel: 'noopener noreferrer' };
+};
+
+// ![alt | caption](url)  ->  image (+ optional caption)
+const IMG_MD = /!\[([^\]]*)\]\(([^\s)]+)\)/g;
+const IMG_ONLY = /^!\[([^\]]*)\]\(([^\s)]+)\)$/;
+function figureHtml(altRaw, url) {
+  const parts = String(altRaw || '').split('|');
+  const alt = (parts.shift() || '').trim();
+  const caption = parts.join('|').trim();
+  return `<figure class="${s.bodyFigure}"><img src="${escAttr(url)}" alt="${escAttr(alt)}" loading="lazy" />${caption ? `<figcaption>${caption}</figcaption>` : ''}</figure>`;
+}
+
+function formatInlineLegacy(input) {
   let out = input;
   out = out
     .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
@@ -140,6 +170,51 @@ function formatInline(input) {
   return out;
 }
 
+function formatInline(input, blog = false) {
+  if (!blog) return formatInlineLegacy(input); // newsroom / recognition pages: unchanged
+
+  let out = String(input || '');
+  out = out
+    // inline image (an image on its own line is turned into a <figure> by formatRich)
+    .replace(IMG_MD, (m, alt, url) => `<img class="${s.bodyImg}" src="${escAttr(url)}" alt="${escAttr(String(alt).split('|')[0].trim())}" loading="lazy" />`)
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    // [text](https://…)  [text](/internal-page)  [text](mailto:a@b.com)  [text](tel:+1…)  [text](#id)
+    .replace(
+      /\[([^\]]+)\]\(((?:https?:\/\/|mailto:|tel:|\/|#)[^\s)]*)\)/g,
+      (m, text, url) => `<a ${htmlLinkAttrs(url)}>${text}</a>`
+    );
+  // Auto-link bare URLs and e-mail addresses in plain text (never inside tags / existing links)
+  let inAnchor = 0;
+  out = out
+    .split(/(<[^>]*>)/)
+    .map((seg) => {
+      if (seg.startsWith('<')) {
+        if (/^<a[\s>]/i.test(seg)) inAnchor++;
+        else if (/^<\/a>/i.test(seg)) inAnchor = Math.max(0, inAnchor - 1);
+        return seg;
+      }
+      if (inAnchor) return seg;
+      return seg.replace(
+        /(https?:\/\/[^\s<)]+)|([A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,})/g,
+        (m, url, email) => {
+          if (email) return `<a href="mailto:${email}">${email}</a>`;
+          const trail = (url.match(/[.,;:!?]+$/) || [''])[0];
+          const clean = url.slice(0, url.length - trail.length);
+          return `<a ${htmlLinkAttrs(clean)}>${clean}</a>${trail}`;
+        }
+      );
+    })
+    .join('');
+  return out;
+}
+
+// Titles / headings (H2): allows **bold** and [links](…) inside the heading text
+const formatTitle = (t) => formatInline(String(t || '').replace(/^\s*#{1,6}\s+/, '').trim(), true);
+
+// bullet markers accepted: "- ", "– " (en dash), "— " (em dash), "• "
+const BULLET_LINE = /^\s*(?:[-\u2013\u2014\u2022])\s+(.*)$/;
+const BULLET_TEST = /^\s*[-\u2013\u2014\u2022]\s+/m;
+
 function stripHeadingMarker(text) {
   return String(text || '').replace(/^\s*#{1,6}\s+/, '').trim();
 }
@@ -152,7 +227,10 @@ function stripHeadingMarker(text) {
 //   **bold**          -> bold
 //   [text](https://x) -> link
 //   https://x         -> clickable link
-function formatRich(html) {
+//   me@site.com       -> clickable e-mail
+//   [text](/page)     -> internal link (same tab)
+//   ![alt | caption](https://img-url) -> image between paragraphs
+function formatRich(html, blog = false) {
   let out = (html || '').trim();
   if (!out) return '';
   if (!/<(p|ul|ol|h[1-6]|div|table|blockquote)[\s>]/i.test(out)) {
@@ -161,15 +239,20 @@ function formatRich(html) {
       .map((para) => {
         const txt = para.trim();
         if (/^#{1,4}\s+/.test(txt)) return `<h3>${stripHeadingMarker(txt)}</h3>`;
+        // image on its own line(s):  ![alt | optional caption](https://image-url)
+        const imgLines = txt.split('\n').map((x) => x.trim()).filter(Boolean);
+        if (blog && imgLines.length && imgLines.every((l) => IMG_ONLY.test(l))) {
+          return imgLines.map((l) => { const m = l.match(IMG_ONLY); return figureHtml(m[1], m[2]); }).join('');
+        }
         // "- item" lines -> bullet list (mixed text + bullets in one block is fine)
-        if (/^[-•]\s+/m.test(txt)) {
+        if (BULLET_TEST.test(txt)) {
           const parts = [];
           let list = [];
           let text = [];
           const flushText = () => { if (text.length) { parts.push(`<p>${text.join('<br />')}</p>`); text = []; } };
           const flushList = () => { if (list.length) { parts.push(`<ul>${list.map((li) => `<li>${li}</li>`).join('')}</ul>`); list = []; } };
           txt.split('\n').forEach((line) => {
-            const m = line.match(/^\s*[-•]\s+(.*)$/);
+            const m = line.match(BULLET_LINE);
             if (m) { flushText(); list.push(m[1]); }
             else if (line.trim()) { flushList(); text.push(line.trim()); }
           });
@@ -180,13 +263,29 @@ function formatRich(html) {
       })
       .join('');
   } else {
+    // HTML (WYSIWYG) paragraphs whose lines start with "– " / "- " / "• " -> real bullet list
+    out = out.replace(/<p(\s[^>]*)?>([\s\S]*?)<\/p>/gi, (full, attrs, inner) => {
+      const lines = inner.split(/<br\s*\/?>|\n/i).map((l) => l.trim()).filter(Boolean);
+      if (!lines.some((l) => BULLET_LINE.test(l))) return full;
+      const parts = [];
+      let list = [];
+      let text = [];
+      const flushText = () => { if (text.length) { parts.push(`<p>${text.join('<br />')}</p>`); text = []; } };
+      const flushList = () => { if (list.length) { parts.push(`<ul>${list.map((li) => `<li>${li}</li>`).join('')}</ul>`); list = []; } };
+      lines.forEach((l) => {
+        const m = l.match(BULLET_LINE);
+        if (m) { flushText(); list.push(m[1]); } else { flushList(); text.push(l); }
+      });
+      flushText(); flushList();
+      return parts.join('');
+    });
     out = out
       .replace(/<p(?:\s[^>]*)?>\s*#{1,4}\s+([\s\S]*?)<\/p>/gi, '<h3>$1</h3>')
       .replace(/<(h[1-6])([^>]*)>([\s\S]*?)<\/\1>/gi, (_, tag, attrs, content) =>
         `<${tag}${attrs}>${stripHeadingMarker(content)}</${tag}>`
       );
   }
-  out = formatInline(out);
+  out = formatInline(out, blog);
   return out;
 }
 
@@ -205,9 +304,32 @@ function renderCtaTitle(title) {
   return (<>{words.slice(0, -2).join(' ')} <em>{words.slice(-2).join(' ')}</em></>);
 }
 
+function SocialIcon({ name }) {
+  const common = { width: 18, height: 18, viewBox: '0 0 24 24', 'aria-hidden': true, focusable: 'false' };
+  const stroke = { fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round' };
+  switch (name) {
+    case 'linkedin':
+      return (<svg {...common} fill="currentColor"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.03-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.47-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 110-4.12 2.06 2.06 0 010 4.12zM7.12 20.45H3.56V9h3.56v11.45z" /></svg>);
+    case 'x':
+      return (<svg {...common} fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" /></svg>);
+    case 'facebook':
+      return (<svg {...common} fill="currentColor"><path d="M22 12a10 10 0 10-11.56 9.88v-6.99H7.9V12h2.54V9.8c0-2.5 1.49-3.89 3.78-3.89 1.09 0 2.24.2 2.24.2v2.47h-1.26c-1.24 0-1.63.77-1.63 1.56V12h2.78l-.44 2.89h-2.34v6.99A10 10 0 0022 12z" /></svg>);
+    case 'instagram':
+      return (<svg {...common} {...stroke}><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" /></svg>);
+    case 'email':
+      return (<svg {...common} {...stroke}><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M3 7l9 6 9-6" /></svg>);
+    default:
+      return (<svg {...common} {...stroke}><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z" /></svg>);
+  }
+}
+
 export default function AtolioPartnershipClient({ data }) {
   const layouts = data?.acf?.atolio || [];
   const sections = buildSections(layouts);
+  // Blog posts get the extra features; newsroom / recognition pages keep their original behaviour.
+  const isBlog = data?.type === 'post';
+  const fr = (x) => formatRich(x, isBlog);
+  const fi = (x) => formatInline(x, isBlog);
 
   const [openItem, setOpenItem] = useState('a0');
   const [openFaq, setOpenFaq] = useState(null);
@@ -354,7 +476,7 @@ export default function AtolioPartnershipClient({ data }) {
                   <div className={s.accordionIcon}>+</div>
                 </button>
                 <div className={s.accordionContent}>
-                  <div dangerouslySetInnerHTML={{ __html: formatRich(item.accordion_content) }} />
+                  <div dangerouslySetInnerHTML={{ __html: fr(item.accordion_content) }} />
                   {item.accordion_link_url && (
                     <a href={item.accordion_link_url} target="_blank" rel="noreferrer" className={s.acLink}>
                       {item.accordion_link_text}
@@ -421,19 +543,19 @@ export default function AtolioPartnershipClient({ data }) {
                       {' '}&mdash;{' '}
                     </>
                   )}
-                  <span dangerouslySetInnerHTML={{ __html: formatInline(para) }} />
+                  <span dangerouslySetInnerHTML={{ __html: fi(para) }} />
                 </p>
               ));
             })()}
             {block.intro_content2 && String(block.intro_content2).split(/\n\s*\n|\n/).map((x) => x.trim()).filter(Boolean).map((para, pi) => (
-              <p key={`b${pi}`} dangerouslySetInnerHTML={{ __html: formatInline(para) }} />
+              <p key={`b${pi}`} dangerouslySetInnerHTML={{ __html: fi(para) }} />
             ))}
           </section>
 
           {block.tech_section_content && block.tech_section_content.trim() && (
             <section
               className={`${s.articleSection} ${s.techSection}`}
-              dangerouslySetInnerHTML={{ __html: formatRich(block.tech_section_content) }}
+              dangerouslySetInnerHTML={{ __html: fr(block.tech_section_content) }}
             />
           )}
 
@@ -459,7 +581,13 @@ export default function AtolioPartnershipClient({ data }) {
       if (!block.section_content || !block.section_content.trim()) return null; // skip empty rows
       return (
         <section key={idx} className={s.articleSection}>
-          {block.section_heading && <h2 className={s.sectionTitle}>{block.section_heading}</h2>}
+          {block.section_heading && (isBlog ? (
+            <h2 className={s.sectionTitle}>
+              <span dangerouslySetInnerHTML={{ __html: formatTitle(block.section_heading) }} />
+            </h2>
+          ) : (
+            <h2 className={s.sectionTitle}>{block.section_heading}</h2>
+          ))}
           {block.section_logo?.url && (() => {
             const logoImg = (
               <img
@@ -487,7 +615,7 @@ export default function AtolioPartnershipClient({ data }) {
               <div className={s.qubiLogoLink}>{logoImg}</div>
             );
           })()}
-          <div className={s.sectionBody} dangerouslySetInnerHTML={{ __html: formatRich(block.section_content) }} />
+          <div className={s.sectionBody} dangerouslySetInnerHTML={{ __html: fr(block.section_content) }} />
         </section>
       );
     }
@@ -502,18 +630,24 @@ export default function AtolioPartnershipClient({ data }) {
         mainEntity: items.map((f) => ({
           '@type': 'Question',
           name: plain(f.faq_question),
-          acceptedAnswer: { '@type': 'Answer', text: plain(f.faq_answer) },
+          acceptedAnswer: { '@type': 'Answer', text: isBlog ? fr(f.faq_answer) : plain(f.faq_answer) },
         })),
       };
       return (
         <section key={idx} className={s.articleSection}>
-          <h2 className={s.sectionTitle}>{stripHeadingMarker(block.faq_title) || 'Frequently Asked Questions'}</h2>
+          {isBlog ? (
+            <h2 className={s.sectionTitle}>
+              <span dangerouslySetInnerHTML={{ __html: formatTitle(block.faq_title) || 'Frequently Asked Questions' }} />
+            </h2>
+          ) : (
+            <h2 className={s.sectionTitle}>{stripHeadingMarker(block.faq_title) || 'Frequently Asked Questions'}</h2>
+          )}
           <div className={s.accordionWrap}>
             {items.map((f, i) => {
               const key = `${idx}-${i}`;
               const isOpen = openFaq === key;
               return (
-                <div key={key} className={`${s.accordion} ${isOpen ? s.accordionActive : ''}`}>
+                <div key={key} className={`${s.accordion} ${isOpen ? s.accordionActive : ''}${isBlog ? ` ${s.faqAccordion}` : ''}`}>
                   <button
                     type="button"
                     className={`${s.accordionHeader} ${s.faqHeader}`}
@@ -524,13 +658,116 @@ export default function AtolioPartnershipClient({ data }) {
                     <div className={s.accordionIcon}>+</div>
                   </button>
                   <div className={s.accordionContent}>
-                    <div dangerouslySetInnerHTML={{ __html: formatRich(f.faq_answer) }} />
+                    <div dangerouslySetInnerHTML={{ __html: fr(f.faq_answer) }} />
                   </div>
                 </div>
               );
             })}
           </div>
-          <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+          <script
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
+          />
+        </section>
+      );
+    }
+
+    if (type === 'image_section') {
+      const img = typeof block.image_file === 'string' ? { url: block.image_file } : block.image_file;
+      if (!img?.url) return null;
+      const alt = block.image_alt || img.alt || block.image_caption || '';
+      const pic = <img src={img.url} alt={alt} loading="lazy" />;
+      return (
+        <section key={idx} className={`${s.articleSection} ${s.imageSection}`}>
+          <figure className={s.imageFigure}>
+            {block.image_link ? <a {...linkProps(block.image_link)}>{pic}</a> : pic}
+            {block.image_caption && <figcaption>{block.image_caption}</figcaption>}
+          </figure>
+        </section>
+      );
+    }
+
+    if (type === 'author_box') {
+      const photo = typeof block.author_photo === 'string' ? { url: block.author_photo } : block.author_photo;
+      const name = block.author_name || '';
+      if (!name && !photo?.url) return null;
+      const initials = name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
+      const fixUrl = (u) => {
+        const v = String(u || '').trim();
+        if (!v) return '';
+        return /^(https?:|mailto:|tel:)/i.test(v) ? v : `https://${v.replace(/^\/+/, '')}`;
+      };
+      const email = String(block.author_email || '').trim().replace(/^mailto:/i, '');
+      const socials = [
+        { key: 'linkedin', label: 'LinkedIn', url: fixUrl(block.author_linkedin) },
+        { key: 'x', label: 'X (Twitter)', url: fixUrl(block.author_twitter) },
+        { key: 'facebook', label: 'Facebook', url: fixUrl(block.author_facebook) },
+        { key: 'instagram', label: 'Instagram', url: fixUrl(block.author_instagram) },
+        { key: 'website', label: 'Website', url: fixUrl(block.author_website) },
+        { key: 'email', label: 'Email', url: email ? `mailto:${email}` : '' },
+      ].filter((x) => x.url);
+      return (
+        <section key={idx} className={`${s.articleSection} ${s.authorBox}`}>
+          <div className={s.authorCard}>
+            {photo?.url ? (
+              <img className={s.authorPhoto} src={photo.url} alt={photo.alt || name} loading="lazy" />
+            ) : (
+              <div className={s.authorInitials} aria-hidden="true">{initials || 'Q'}</div>
+            )}
+            <div className={s.authorInfo}>
+              <div className={s.authorLabel}>{block.author_label || 'About the Author'}</div>
+              {name && <div className={s.authorName}>{name}</div>}
+              {block.author_designation && <div className={s.authorRole}>{block.author_designation}</div>}
+              {block.author_bio && (
+                <div className={s.authorBio} dangerouslySetInnerHTML={{ __html: fr(block.author_bio) }} />
+              )}
+              {socials.length > 0 && (
+                <div className={s.authorSocial}>
+                  {socials.map((x) => (
+                    <a key={x.key} {...linkProps(x.url)} aria-label={`${name ? `${name} on ` : ''}${x.label}`} title={x.label}>
+                      <SocialIcon name={x.key} />
+                    </a>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        </section>
+      );
+    }
+
+    if (type === 'case_study') {
+      if (!block.case_title && !block.case_content) return null;
+      const cimg = typeof block.case_image === 'string' ? { url: block.case_image } : block.case_image;
+      const stats = (block.case_stats || []).filter((x) => x.stat_value || x.stat_label);
+      return (
+        <section key={idx} className={`${s.articleSection} ${s.caseStudy}`}>
+          <div className={s.caseCard}>
+            <span className={s.caseLabel}>{block.case_label || 'Case Study'}</span>
+            {block.case_title && (
+              <h2 className={s.caseTitle} dangerouslySetInnerHTML={{ __html: formatTitle(block.case_title) }} />
+            )}
+            {block.case_client && <p className={s.caseClient}>{block.case_client}</p>}
+            {cimg?.url && <img className={s.caseImage} src={cimg.url} alt={cimg.alt || block.case_title || ''} loading="lazy" />}
+            {block.case_content && (
+              <div className={s.caseBody} dangerouslySetInnerHTML={{ __html: fr(block.case_content) }} />
+            )}
+            {stats.length > 0 && (
+              <div className={s.caseStats}>
+                {stats.map((x, i) => (
+                  <div key={i} className={s.caseStat}>
+                    <strong>{x.stat_value}</strong>
+                    <span>{x.stat_label}</span>
+                  </div>
+                ))}
+              </div>
+            )}
+            {block.case_button_url && (
+              <a {...linkProps(block.case_button_url)} className={`${s.btn} ${s.btnPrimary} ${s.caseBtn}`}>
+                {block.case_button_text || 'Read the full case study'}
+              </a>
+            )}
+          </div>
         </section>
       );
     }
@@ -608,7 +845,7 @@ export default function AtolioPartnershipClient({ data }) {
     );
   };
 
-  const renderRelated = (r, key) => (
+  const renderRelatedLegacy = (r, key) => (
     <Reveal key={key}>
       <section className={s.related}>
         <div className={s.relatedInner}>
@@ -634,7 +871,52 @@ export default function AtolioPartnershipClient({ data }) {
     </Reveal>
   );
 
-  const renderCta = (c, key) => (
+  const renderRelated = (r, key) => {
+    if (!isBlog) return renderRelatedLegacy(r, key);
+    const manual = (r.related_articles || []).filter((a) => a.article_title);
+    // Empty list on a blog = automatic "Related Blog Posts" (same category, newest first; filled by the server)
+    const auto = (data?.relatedPosts || []).map((p) => ({
+      article_title: p.title,
+      article_url: p.url,
+      article_tag: p.tag,
+      article_image: { url: p.image },
+    }));
+    const cards = manual.length ? manual : auto;
+    if (!cards.length) return null;
+    const isPost = data?.type === 'post';
+    const title = r.related_news_title || (isPost ? 'Related Blog Posts' : 'Related News');
+    const desc = r.related_news_description || (isPost ? 'Keep reading: more insights from the qBotica blog.' : '');
+    return (
+      <Reveal key={key}>
+        <section className={s.related}>
+          <div className={s.relatedInner}>
+            <div className={s.relatedHeader}>
+              <h2>{title}</h2>
+              {desc && <p>{desc}</p>}
+            </div>
+            <div className={s.relatedGrid}>
+              {cards.map((a, i) => {
+                const img = a.article_image?.url;
+                const bgStyle = {
+                  backgroundImage: img
+                    ? `linear-gradient(to bottom, rgba(11,17,32,.08), rgba(11,17,32,.88)), url('${img}')`
+                    : 'linear-gradient(140deg, #0B1120, #162032)',
+                };
+                return (
+                  <a key={i} {...linkProps(a.article_url)} className={s.relatedCard} style={bgStyle}>
+                    <span>{a.article_tag}</span>
+                    <h3>{a.article_title}</h3>
+                  </a>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+      </Reveal>
+    );
+  };
+
+  const renderCtaLegacy = (c, key) => (
     <section key={key} className={s.cta}>
       <div className={s.ctaInner}>
         <h2>{renderCtaTitle(c.cta_title)}</h2>
@@ -651,8 +933,29 @@ export default function AtolioPartnershipClient({ data }) {
     </section>
   );
 
+  const renderCta = (c, key) => !isBlog ? renderCtaLegacy(c, key) : (
+    <section key={key} className={s.cta}>
+      <div className={s.ctaInner}>
+        <h2>{renderCtaTitle(c.cta_title)}</h2>
+        {c.cta_description && <p dangerouslySetInnerHTML={{ __html: formatInline(c.cta_description, true) }} />}
+        <div className={s.ctaActions}>
+          {c.cta_primary_text && (
+            <a {...linkProps(c.cta_primary_url)} className={`${s.btn} ${s.btnPrimary}`}>
+              {c.cta_primary_text}
+            </a>
+          )}
+          {c.cta_secondary_text && (
+            <a {...linkProps(c.cta_secondary_url)} className={`${s.btn} ${s.btnSecondary}`}>
+              {c.cta_secondary_text}
+            </a>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+
   return (
-    <div className={s.apPage}>
+    <div className={isBlog ? `${s.apPage} ${s.isBlog}` : s.apPage}>
       {sections.map((sec, i) => {
         switch (sec.kind) {
           case 'hero': return renderHero(sec.hero, sec.spotlight, i);
