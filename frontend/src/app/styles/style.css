@@ -665,6 +665,17 @@ header.navbar .container {
 
 }
 
+/* next/image "fill" sizes the logo with an inline style attribute, which the staging CSP
+   (style-src-attr 'none') blocks. Size it from the stylesheet so it matches qbotica.com. */
+.header-desk-logo img {
+  position: absolute;
+  inset: 0;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: contain;
+  object-position: left center;
+}
+
 /* Primary Button */
 .primary-btn {
 background-color: #000000;

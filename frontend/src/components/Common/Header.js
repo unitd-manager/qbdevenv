@@ -320,6 +320,10 @@ export default function Header({ themeSettings, navigationData = [], headerClass
   const [expanded, setExpanded] = useState({});
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const pathname = usePathname(); // Get current path
+  // AWS AI Competency page books through Apollo; every other page keeps the WordPress CTA link
+  const ctaHref = pathname?.startsWith('/aws-ai-competency')
+    ? 'https://app.apollo.io/#/meet/1zq-kmx-inc/qBotica-connect'
+    : themeSettings?.header_cta_link || '#';
   // Ensure client initial render uses the same header class/style that server produced.
   const [clientHeaderClass] = useState(() => headerClass || 'navbar navbar-expand-lg navbar-light bg-white primary-menu bottom-dashed');
   const [clientHeaderStyle] = useState(() => headerStyle || { backgroundColor: '#ffffff' });
@@ -523,7 +527,7 @@ export default function Header({ themeSettings, navigationData = [], headerClass
             <ul className="navbar-nav ms-auto">
               {renderMenuItems(menuItems, 1, pathname)}
             </ul>
-            <Link href={themeSettings.header_cta_link || '#'} target='_blank' className="btn primary-btn navbar-cta">
+            <Link href={ctaHref} target='_blank' className="btn primary-btn navbar-cta">
               {/* {themeSettings.header_cta_label || ''} */}
               {'Talk to an Expert'}
             </Link>
@@ -568,7 +572,7 @@ export default function Header({ themeSettings, navigationData = [], headerClass
           </nav>
 
           <div className="mobile-menu-footer">
-            <Link href={themeSettings.header_cta_link || '#'} className="btn primary-btn mobile-cta navbar-cta" target='_blank' onClick={closeMobileMenu}>
+            <Link href={ctaHref} className="btn primary-btn mobile-cta navbar-cta" target='_blank' onClick={closeMobileMenu}>
               {/* {themeSettings.header_cta_label || ''} */}
               
             {'Talk to an Expert'}

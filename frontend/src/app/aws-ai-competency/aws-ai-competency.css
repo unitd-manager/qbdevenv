@@ -469,6 +469,36 @@
   z-index: 1;
 }
 
+/* resources: explicit font so the site's global heading styles can't make the titles thin or faded */
+.qb-aws a.card.resource {
+  font-family: var(--font-inter), Inter, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+.qb-aws a.card.resource h3 {
+  font-family: var(--font-inter), Inter, system-ui, sans-serif;
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  opacity: 1;
+}
+.qb-aws a.card.resource .tag {
+  font-family: var(--font-inter), Inter, system-ui, sans-serif;
+  font-size: 12px;
+  color: var(--or2);
+}
+.qb-aws a.card.resource .more {
+  font-family: var(--font-inter), Inter, system-ui, sans-serif;
+  font-size: 14px;
+}
+.qb-aws .section-cta {
+  display: flex;
+  justify-content: center;
+  margin-top: 32px;
+}
+
 /* announcement */
 .qb-aws .ann {
   background: var(--navy);

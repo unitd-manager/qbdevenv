@@ -674,7 +674,7 @@ export default function AwsAiCompetencyClient() {
           </div>
           <div className="grid g4">
             {RESOURCES.map((r) => (
-              <Ext key={r.title} href={r.url} trackId="resource" className="card rv">
+              <Ext key={r.title} href={r.url} trackId="resource" className="card resource rv">
                 <span className="tag">{r.tag}</span>
                 <h3>{r.title}</h3>
                 <span className="more">
@@ -682,6 +682,11 @@ export default function AwsAiCompetencyClient() {
                 </span>
               </Ext>
             ))}
+          </div>
+          <div className="section-cta">
+            <Ext href={MARKETPLACE_URL} trackId="resources_marketplace" className="btn btn-p">
+              Explore AWS Marketplace <Arrow />
+            </Ext>
           </div>
         </div>
       </section>
