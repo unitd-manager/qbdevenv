@@ -602,6 +602,12 @@ header.navbar .container {
   display: block;
 }
 
+.primary-menu .dropdown-mega:hover>.dropdown-menu {
+  visibility: visible;
+  opacity: 1;
+  display: block;
+}
+
 .primary-menu .dropdown-menu {
   position: absolute;
   list-style: none;
@@ -663,6 +669,17 @@ header.navbar .container {
   height: 40px;
   width: 150px;
 
+}
+
+/* next/image "fill" sizes the logo with an inline style attribute, which the staging CSP
+   (style-src-attr 'none') blocks. Size it from the stylesheet so it matches qbotica.com. */
+.header-desk-logo img {
+  position: absolute;
+  inset: 0;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: contain;
+  object-position: left center;
 }
 
 /* Primary Button */

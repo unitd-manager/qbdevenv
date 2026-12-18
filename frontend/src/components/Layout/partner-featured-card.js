@@ -2,7 +2,8 @@
 import { useState, useEffect } from 'react';
 import { DivTag, H3Tag, PTag, SpanTag } from '../Common/HTMLTags';
 
-const WP_BASE = process.env.NEXT_PUBLIC_WP_API_URL || 'https://qbadevadmin.unitdtechnologies.com';
+// Site root (no /wp-json): the fetch below adds /wp-json itself
+const WP_BASE = (process.env.NEXT_PUBLIC_WP_URL || 'https://qbadevadmin.unitdtechnologies.com').trim().replace(/\/+$/, '');
 
 export default function PartnerFeaturedCard({ data }) {
   const rawImage = data?.image;
