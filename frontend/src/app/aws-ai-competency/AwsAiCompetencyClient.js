@@ -195,30 +195,16 @@ function Ext({ href, trackId, className, children, ...rest }) {
   );
 }
 
+// Flips on hover only (client request): no click/tap toggle
 function FlipCard({ badge }) {
-  const [on, setOn] = useState(false);
-  const toggle = () => setOn((v) => !v);
   return (
-    <div
-      className={`flip rv${on ? ' on' : ''}`}
-      tabIndex={0}
-      role="button"
-      aria-pressed={on}
-      aria-label={`${badge.alt}: ${badge.text}`}
-      onClick={toggle}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          toggle();
-        }
-      }}
-    >
+    <div className="flip rv" aria-label={`${badge.alt}: ${badge.text}`}>
       <div className="in">
         <div className="face front">
           <img src={badge.img} alt={badge.alt} width="190" height="190" loading="lazy" />
           <small>{badge.title}</small>
         </div>
-        <div className="face back">
+        <div className="face back" aria-hidden="true">
           <img src={`${IMG}/aws-logo-white.svg`} alt="" height="28" loading="lazy" />
           <h3>{badge.title}</h3>
           <p>{badge.text}</p>
@@ -456,7 +442,7 @@ export default function AwsAiCompetencyClient() {
 
       {/* ANNOUNCEMENT */}
       <section className="s" id="announcement">
-        <div className="wrap two">
+        <div className="wrap two two-stretch">
           <div className="ann rv">
             <div className="row">
               <img className="b" src={`${IMG}/badge-ai-competency.svg`} alt="AWS Partner: AI Software Competency" width="120" height="120" />
@@ -510,7 +496,7 @@ export default function AwsAiCompetencyClient() {
         <div className="wrap">
           <div className="head">
             <h2>Three AWS validations, one partner</h2>
-            <p className="lead">Hover over or tap a badge to see what it means.</p>
+            <p className="lead">Hover over a badge to see what it means.</p>
           </div>
           <div className="grid g3">
             {BADGES.map((b) => (
