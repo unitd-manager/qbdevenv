@@ -586,3 +586,145 @@
 .article .techSection p,
 .article .techSection li { font-size: 1.05rem; line-height: 1.88; color: var(--fg); }
 .article .techSection ul { margin: 0 0 1.25rem; padding-left: 1.4rem; }
+
+/* =====================================================================
+   BLOG ADDITIONS  (appended at the end; nothing above this line was changed)
+   bullets · inline images · links in headings/FAQ · author box ·
+   case study · image block · related blog posts
+   ===================================================================== */
+
+/* --- Bullets: real round bullets with an orange marker (blog pages only) --- */
+.isBlog .article .sectionBody ul,
+.isBlog .article .techSection ul,
+.isBlog .article .accordionContent ul {
+  list-style: disc outside;
+  padding-left: 1.4rem;
+  margin: 0 0 1.25rem;
+}
+.isBlog .article .sectionBody ol,
+.isBlog .article .accordionContent ol { list-style: decimal outside; padding-left: 1.5rem; margin: 0 0 1.25rem; }
+.isBlog .article .sectionBody li::marker,
+.isBlog .article .techSection li::marker,
+.isBlog .article .accordionContent li::marker { color: var(--orange); }
+.isBlog .article .accordionContent li { color: var(--muted); line-height: 1.82; margin-bottom: .35rem; }
+
+/* H2 written inside a content box (WYSIWYG) */
+.isBlog .article .sectionBody h2 {
+  font-size: clamp(1.3rem, 2.2vw, 1.65rem);
+  line-height: 1.3; letter-spacing: -.025em; font-weight: 800;
+  color: var(--ink); margin: 1.9rem 0 .7rem;
+}
+.isBlog .article .sectionBody h2:first-child { margin-top: 0; }
+
+/* --- Links inside headings / FAQ answers --- */
+.isBlog .sectionTitle a { color: var(--orange); text-decoration: underline; text-underline-offset: 4px; }
+.isBlog .sectionBody h2 a, .isBlog .sectionBody h3 a, .isBlog .techSection h3 a { color: var(--orange); text-decoration: underline; text-underline-offset: 3px; }
+.faqAccordion .accordionContent a { text-decoration: underline; word-break: break-word; }
+/* longer FAQ answers (lists / several paragraphs) are no longer cut off */
+.faqAccordion.accordionActive .accordionContent { max-height: 2400px; }
+
+/* --- Images between paragraphs / sections --- */
+.isBlog .sectionBody img, .isBlog .accordionContent img, .isBlog .techSection img { max-width: 100%; height: auto; }
+.bodyFigure { margin: 1.75rem 0; }
+.bodyFigure img {
+  display: block; width: 100%; height: auto;
+  border-radius: 14px; box-shadow: var(--shadow-sm);
+}
+.bodyFigure figcaption,
+.imageFigure figcaption {
+  text-align: center; color: var(--muted); font-size: .85rem; line-height: 1.5; margin-top: 10px;
+}
+.bodyImg { max-width: 100%; height: auto; border-radius: 10px; vertical-align: middle; }
+
+.imageSection { padding-top: 12px; padding-bottom: 12px; }
+.imageFigure { margin: 18px 0; }
+.imageFigure a { display: block; }
+.imageFigure img {
+  display: block; width: 100%; height: auto;
+  border-radius: 16px; box-shadow: 0 12px 32px rgba(11,17,32,.10);
+}
+
+/* --- Author box --- */
+.authorBox {
+  background:
+    radial-gradient(circle at 96% 8%, rgba(255,119,5,.10), transparent 30%),
+    linear-gradient(135deg, var(--cream), var(--white));
+}
+.authorCard { display: flex; gap: 24px; align-items: flex-start; }
+.authorPhoto, .authorInitials {
+  width: 104px; height: 104px; min-width: 104px; border-radius: 50%;
+  border: 3px solid var(--white);
+  box-shadow: 0 0 0 2px var(--orange-border), var(--shadow-sm);
+}
+.authorPhoto { object-fit: cover; display: block; }
+.authorInitials {
+  display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(140deg, var(--navy), var(--navy2));
+  color: #fff; font-weight: 800; font-size: 1.9rem; letter-spacing: .02em;
+}
+.authorInfo { flex: 1; min-width: 0; }
+.authorLabel {
+  color: var(--orange2); font-size: .68rem; font-weight: 800;
+  letter-spacing: .12em; text-transform: uppercase; margin-bottom: 6px;
+}
+.authorName { color: var(--ink); font-size: 1.35rem; font-weight: 800; letter-spacing: -.025em; line-height: 1.25; }
+.authorRole { color: var(--muted); font-size: .92rem; font-weight: 600; margin-top: 3px; }
+.authorBio { margin-top: 12px; }
+.article .authorBio p { font-size: .98rem; line-height: 1.75; margin: 0 0 .7rem; }
+.authorBio a { color: var(--orange); text-decoration: underline; }
+.authorSocial { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.apPage .authorSocial a {
+  width: 38px; height: 38px; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  color: var(--ink2); background: var(--white); border: 1px solid var(--border);
+  transition: color .2s, border-color .2s, background .2s, transform .2s;
+}
+.apPage .authorSocial a:hover { color: #fff; background: var(--orange); border-color: var(--orange); transform: translateY(-2px); }
+
+/* related cards on blogs: white title on the photo */
+.isBlog .relatedCard h3 { color: #fff; }
+
+/* --- Case study --- */
+.caseStudy { padding-top: 36px; padding-bottom: 36px; }
+.caseCard {
+  position: relative; overflow: hidden;
+  border: 1px solid var(--orange-border); border-radius: 18px;
+  padding: 30px 34px 32px 38px;
+  background:
+    radial-gradient(circle at 96% 6%, rgba(255,119,5,.13), transparent 32%),
+    linear-gradient(135deg, #FFFAF4, var(--white));
+}
+.caseCard::before {
+  content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 6px; background: var(--og);
+}
+.caseLabel {
+  display: inline-flex; align-items: center; gap: 8px; margin-bottom: 14px;
+  padding: 6px 13px; border-radius: 999px;
+  color: var(--orange2); background: var(--orange-faint); border: 1px solid var(--orange-border);
+  font-size: .68rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase;
+}
+.caseTitle {
+  color: var(--ink); margin: 0 0 6px;
+  font-size: clamp(1.25rem, 2.3vw, 1.7rem); line-height: 1.25; letter-spacing: -.03em; font-weight: 800;
+}
+.article p.caseClient { color: var(--muted); font-size: .9rem; font-weight: 600; line-height: 1.5; margin: 0 0 16px; }
+.caseImage { display: block; width: 100%; height: auto; border-radius: 12px; margin: 6px 0 20px; }
+.caseBody p { font-size: 1.03rem; line-height: 1.85; color: var(--fg); margin: 0 0 1.1rem; }
+.caseBody p:last-child { margin-bottom: 0; }
+.caseBody ul { margin: 0 0 1.1rem; padding-left: 1.4rem; list-style: disc outside; line-height: 1.85; color: var(--fg); }
+.caseBody li::marker { color: var(--orange); }
+.caseBody a { color: var(--orange); text-decoration: underline; }
+.caseStats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-top: 22px; }
+.caseStat { background: var(--white); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
+.caseStat strong { display: block; color: var(--orange2); font-size: 1.7rem; font-weight: 900; letter-spacing: -.03em; line-height: 1.1; }
+.caseStat span { display: block; margin-top: 4px; color: var(--muted); font-size: .8rem; font-weight: 600; line-height: 1.4; }
+.caseBtn { margin-top: 22px; }
+
+@media (max-width: 760px) {
+  .imageSection { padding: 10px 24px; }
+  .authorBox { padding: 28px 24px; }
+  .authorCard { flex-direction: column; align-items: flex-start; gap: 16px; }
+  .authorPhoto, .authorInitials { width: 88px; height: 88px; min-width: 88px; }
+  .caseStudy { padding: 24px 18px; }
+  .caseCard { padding: 24px 22px 26px 26px; }
+}
