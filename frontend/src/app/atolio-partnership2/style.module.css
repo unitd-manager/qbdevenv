@@ -728,3 +728,265 @@
   .caseStudy { padding: 24px 18px; }
   .caseCard { padding: 24px 22px 26px 26px; }
 }
+
+/* ===================== BLOG HERO STYLES (editorial / centered / dark) — blog only ===================== */
+.bhHero { position: relative; font-family: inherit; overflow: hidden; padding: 40px 0 112px; }
+.bhInner { max-width: 1200px; margin: 0 auto; padding: 0 28px; position: relative; z-index: 1; }
+.bhText { min-width: 0; }
+.bhCrumbs ol { list-style: none; margin: 0 0 18px; padding: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 13px; }
+.bhCrumbs li { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); }
+.bhCrumbs li + li::before { content: "›"; opacity: .55; }
+.bhCrumbs a { color: inherit; text-decoration: none; font-weight: 500; }
+.bhCrumbs a:hover { color: var(--orange2); text-decoration: underline; }
+.bhCrumbs [aria-current] span { opacity: .8; }
+.bhKicker { margin-bottom: 14px; }
+.bhTitle { margin: 0 0 16px; font-weight: 800; letter-spacing: -.02em; line-height: 1.12; font-size: clamp(30px, 4.2vw, 50px); color: var(--ink); }
+.bhTitle em { font-style: normal; background: var(--og); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.bhDek { margin: 0 0 22px; font-size: clamp(16px, 1.6vw, 19px); line-height: 1.6; color: var(--muted); max-width: 62ch; }
+.bhByline { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 24px; margin-bottom: 16px; }
+.bhAuthor { display: inline-flex; align-items: center; gap: 12px; }
+.bhAvatar, .bhAvatarInitials { width: 44px; height: 44px; border-radius: 50%; flex: none; }
+.bhAvatar { object-fit: cover; border: 2px solid var(--orange-border); }
+.bhAvatarInitials { display: inline-flex; align-items: center; justify-content: center; background: var(--og); color: #fff; font-weight: 700; font-size: 15px; }
+.bhAuthorText { display: flex; flex-direction: column; line-height: 1.25; }
+.bhAuthorName { font-weight: 700; font-size: 15px; color: var(--ink); }
+.bhAuthorRole { font-size: 13px; color: var(--muted); }
+.bhFacts { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 0; font-size: 14px; color: var(--muted); }
+.bhFacts li + li::before { content: "•"; margin: 0 10px; opacity: .5; }
+.bhTags { margin: 0 0 16px; }
+.bhShare { display: inline-flex; align-items: center; gap: 8px; }
+.bhShareLabel { font-size: 13px; font-weight: 600; color: var(--muted); margin-right: 2px; }
+.bhShare a, .bhShare button { width: 36px; height: 36px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--border); background: #fff; color: var(--ink); cursor: pointer; text-decoration: none; transition: .2s; padding: 0; }
+.bhShare a:hover, .bhShare button:hover { background: var(--og); color: #fff; border-color: transparent; transform: translateY(-2px); }
+.bhFigure { margin: 0; min-width: 0; }
+.bhImg { display: block; width: 100%; height: auto; max-width: 100%; object-fit: contain; border-radius: 16px; }
+
+/* A — Editorial (left aligned, accent bar) */
+.bhEditorial { background: linear-gradient(180deg, #fff 0%, var(--cream) 100%); border-bottom: 1px solid var(--border); }
+.bhEditorial .bhText { max-width: 880px; border-left: 5px solid var(--orange); padding-left: 28px; }
+.bhEditorial .bhTitle { font-size: clamp(32px, 4.6vw, 56px); }
+
+/* B — Centered */
+.bhCentered { background: radial-gradient(900px 380px at 15% 0%, rgba(255, 119, 5, .12), transparent 60%), radial-gradient(800px 360px at 90% 10%, rgba(255, 119, 5, .08), transparent 60%), var(--cream); }
+.bhCentered .bhText { max-width: 860px; margin: 0 auto; text-align: center; display: flex; flex-direction: column; align-items: center; }
+.bhCentered .bhCrumbs ol, .bhCentered .bhByline, .bhCentered .bhTags { justify-content: center; }
+.bhCentered .bhTitle { font-size: clamp(32px, 4.6vw, 56px); }
+
+/* C — Dark + In this article */
+.bhDark { background: radial-gradient(700px 340px at 85% 10%, rgba(255, 119, 5, .22), transparent 60%), linear-gradient(135deg, var(--navy) 0%, var(--navy2) 100%); color: #fff; }
+.bhDark .bhInner { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 48px; align-items: center; }
+.bhDark .bhTitle { color: #fff; }
+.bhDark .bhCrumbs li, .bhDark .bhFacts, .bhDark .bhAuthorRole, .bhDark .bhShareLabel { color: rgba(255, 255, 255, .78); }
+.bhDark .bhCrumbs a, .bhDark .bhAuthorName { color: #fff; }
+.bhDark .bhCrumbs a:hover { color: var(--orange); }
+.bhDark .bhShare a, .bhDark .bhShare button { background: rgba(255, 255, 255, .08); border-color: rgba(255, 255, 255, .22); color: #fff; }
+.bhToc { background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .14); border-radius: 16px; padding: 20px 24px; backdrop-filter: blur(6px); }
+.bhTocHead { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+.bhTocLabel { font-size: 12px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--orange); }
+.bhTocList { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr; gap: 0; }
+.bhTocList a { display: flex; gap: 12px; align-items: baseline; padding: 8px 0; color: #fff; text-decoration: none; font-size: 15px; font-weight: 500; border-bottom: 1px solid rgba(255, 255, 255, .1); }
+.bhTocList a:hover { color: var(--orange); }
+.bhTocList a span { color: var(--orange); font-weight: 700; font-variant-numeric: tabular-nums; }
+
+.isBlog .sectionTitle, .isBlog .caseTitle { scroll-margin-top: 110px; }
+
+/* Blog hero title: readable on every screen (laptop / desktop / tablet / mobile) */
+.isBlog .hero h1, .bhTitle { text-wrap: balance; overflow-wrap: break-word; word-break: normal; hyphens: manual; }
+.isBlog .hero h1 { max-width: 760px; font-size: clamp(28px, 3.1vw, 52px); line-height: 1.15; letter-spacing: -.03em; margin-bottom: 0; }
+.isBlog .heroHasImage .heroInner > div:first-child { max-width: min(35vw, 520px); }
+.isBlog .heroHasImage .metaRow { max-width: min(35vw, 520px); margin-top: 1.25rem; }
+.isBlog .hero .kicker { margin-bottom: 1.1rem; }
+.isBlog .hero .heroPartnerRow { margin-bottom: 1.1rem; }
+.bhTitle { max-width: 20ch; font-size: clamp(28px, 3.6vw, 46px); }
+.bhEditorial .bhTitle { max-width: 22ch; }
+.bhCentered .bhTitle { max-width: 24ch; margin-left: auto; margin-right: auto; }
+.bhDark .bhTitle { max-width: 20ch; }
+@media (max-width: 1100px) { .isBlog .heroHasImage .heroInner > div:first-child { max-width: 36vw; } }
+@media (max-width: 760px) {
+  .isBlog .hero h1 { max-width: none; font-size: clamp(26px, 7.4vw, 36px); }
+  .isBlog .heroHasImage .heroInner > div:first-child, .isBlog .heroHasImage .metaRow { max-width: none; }
+  .bhTitle, .bhEditorial .bhTitle, .bhCentered .bhTitle, .bhDark .bhTitle { max-width: none; font-size: clamp(26px, 7.4vw, 36px); }
+}
+
+@media (max-width: 900px) {
+  .bhHero { padding: 28px 0 96px; }
+  .bhInner { padding: 0 20px; }
+  .bhDark .bhInner { grid-template-columns: 1fr; gap: 28px; }
+  .bhEditorial .bhText { padding-left: 18px; }
+}
+
+/* ===== Blog bullets: plain standard bullet points (•) instead of dashes ===== */
+.isBlog .article .sectionBody ul,
+.isBlog .article .techSection ul,
+.isBlog .article .accordionContent ul {
+  list-style: disc outside;
+  padding-left: 1.6rem;
+  margin: .25rem 0 1.25rem;
+}
+.isBlog .article .sectionBody ul ul,
+.isBlog .article .accordionContent ul ul { list-style: circle outside; margin: .5rem 0 .25rem; }
+.isBlog .article .sectionBody ul > li,
+.isBlog .article .techSection ul > li,
+.isBlog .article .accordionContent ul > li { margin: 0 0 .5rem; padding-left: .25rem; line-height: 1.75; }
+.isBlog .article .sectionBody ul > li::before,
+.isBlog .article .techSection ul > li::before,
+.isBlog .article .accordionContent ul > li::before { content: none; }
+.isBlog .article .sectionBody li::marker,
+.isBlog .article .techSection li::marker,
+.isBlog .article .accordionContent li::marker { color: var(--orange); }
+.isBlog .article .sectionBody ul li > p { margin: 0; }
+
+/* bigger list bullets (blog only) */
+.isBlog .article .sectionBody ul > li::marker,
+.isBlog .article .techSection ul > li::marker,
+.isBlog .article .accordionContent ul > li::marker { font-size: 1.7em; }
+
+/* Heading dot stays on the FIRST line when a heading wraps to 2+ lines (blog only) */
+.isBlog .sectionTitle { align-items: flex-start; line-height: 1.3; }
+.isBlog .sectionTitle::before { margin-top: calc((1.3em - 11px) / 2); }
+
+/* ===== Blog hero = one screen (header ~96px) with balanced padding (blog only) ===== */
+.isBlog .heroHasImage {
+  min-height: clamp(460px, calc(100vh - 96px), 760px);
+  min-height: clamp(460px, calc(100svh - 96px), 760px);
+  padding: 24px 5.5% 56px;
+  align-items: flex-start;          /* text starts near the top (was vertically centred = big top gap) */
+}
+.isBlog .heroHasImage .heroInner { padding-top: 16px; }   /* <- change this number for more / less top space */
+.isBlog .hero:not(.heroHasImage) {
+  min-height: clamp(420px, calc(100svh - 96px), 700px);
+  padding: 40px 7% 80px;
+  display: flex; align-items: center;
+}
+.isBlog .hero:not(.heroHasImage) .heroInner { width: 100%; }
+.bhHero {
+  min-height: clamp(420px, calc(100svh - 96px), 720px);
+  padding: 32px 0 88px;
+  display: flex; flex-direction: column; justify-content: center;
+}
+@media (max-width: 900px) {
+  .isBlog .heroHasImage, .isBlog .hero:not(.heroHasImage), .bhHero { min-height: 0; }
+  .isBlog .heroHasImage { padding: 24px 5.5% 56px; }
+  .isBlog .heroHasImage .heroInner { padding-top: 0; }
+}
+
+/* =====================================================================
+   BLOG: tight left text, no extra spacing
+   (blog pages only - everything is scoped with .isBlog)
+   ===================================================================== */
+
+/* --- hero left text: one tight column, small even gaps --- */
+.isBlog .hero .heroInner > div:first-child {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 28px;
+}
+.isBlog .hero .heroInner > div:first-child > * { margin: 0 !important; }
+.isBlog .hero .heroInner > div:first-child h1 { margin: 0 !important; padding: 0 !important; }
+.isBlog .hero .heroInner > div:first-child .metaRow { margin: 2px 0 0 !important; }
+
+/* --- article body: remove extra space --- */
+.isBlog .articleWrap { padding-top: 28px; padding-bottom: 36px; }
+.isBlog .articleSection { padding: 28px 44px; }
+.isBlog .sectionTitle { margin: 0 0 14px; }
+.isBlog .article p { margin: 0 0 1rem; line-height: 1.8; }
+.isBlog .sectionBody p { margin: 0 0 1rem; line-height: 1.8; }
+.isBlog .sectionBody p:empty,
+.isBlog .sectionBody p:has(> br:only-child) { display: none; }
+.isBlog .article .sectionBody h3, .isBlog .article .techSection h3 { margin: 1.1rem 0 .4rem; }
+.isBlog .article .sectionBody > :last-child { margin-bottom: 0; }
+.isBlog .article .sectionBody ul, .isBlog .article .techSection ul { margin: .15rem 0 1rem; }
+.isBlog .imageSection { padding-top: 6px; padding-bottom: 6px; }
+.isBlog .imageFigure { margin: 8px 0; }
+.isBlog .caseStudy { padding-top: 24px; padding-bottom: 24px; }
+.isBlog .related { padding-bottom: 44px; }
+.isBlog .cta { padding: 56px 7%; }
+
+@media (max-width: 760px) {
+  .isBlog .articleSection { padding: 22px 20px; }
+  .isBlog .articleWrap { padding-top: 20px; padding-bottom: 28px; }
+}
+
+/* BLOG hero: remove only the blurred background copy of the picture (everything else unchanged) */
+.isBlog .heroBgBackdrop { display: none; }
+
+/* BLOG hero picture fills the whole navy side on all four sides (no blur, no gap).
+   The navy side is exactly as big as the picture; on short screens the picture is scaled down
+   so the hero AND the Published bar fit one screen. */
+@media (min-width: 761px) {
+  .isBlog .heroHasImage[style*="--hero-ratio"] {
+    --lim: max(360px, calc(100vh - 160px));
+    --lim: max(360px, calc(100svh - 160px));
+    --wi: min(64vw, calc(var(--lim) * 0.64 * var(--hero-ratio)));   /* picture width  */
+    min-height: calc(var(--wi) / (0.64 * var(--hero-ratio)));         /* picture height (grows if the title is long) */
+    height: auto;
+    padding-top: 0;
+    padding-bottom: 0;
+    align-items: center;
+  }
+  .isBlog .heroHasImage[style*="--hero-ratio"] .heroBgImage {
+    clip-path: polygon(calc(100% - var(--wi) + 14%) 0, 100% 0, 100% 100%, calc(100% - var(--wi)) 100%);
+  }
+  .isBlog .heroHasImage[style*="--hero-ratio"] .heroBgCard {
+    top: 0; bottom: 0; left: calc(100% - var(--wi)); right: 0; transform: none;
+  }
+  .isBlog .heroHasImage[style*="--hero-ratio"] .heroInner { padding-top: 24px; padding-bottom: 60px; }   /* space above and below the left text (a little higher) */
+  .isBlog .heroHasImage[style*="--hero-ratio"] .heroBgFrame,
+  .isBlog .heroHasImage[style*="--hero-ratio"] .heroBgPhoto { height: 100%; }
+  .isBlog .heroHasImage[style*="--hero-ratio"] .heroBgPhoto { background: transparent; position: relative; }
+  .isBlog .heroHasImage[style*="--hero-ratio"] .heroBgPhoto img {
+    position: absolute; inset: 0; width: 100%; height: 100%; max-height: none; object-fit: cover; display: block;
+  }
+}
+
+/* BLOG hero left text: always vertically centred with equal space above and below (also before the picture size is known) */
+@media (min-width: 761px) {
+  .isBlog .heroHasImage { align-items: center; }
+  .isBlog .heroHasImage .heroInner { padding-top: 24px; padding-bottom: 60px; }   /* text sits a little higher */
+}
+
+/* BLOG: the Published bar no longer overlaps (and hides) the bottom of the hero picture */
+.isBlog .heroHasImage ~ .pressMeta { margin-top: 2px; }
+@media (max-width: 760px) { .isBlog .heroHasImage ~ .pressMeta { margin-top: 2px; } }
+
+/* BLOG: hero a little higher (closer to the header). Change 20px to move more / less; set 0 to disable */
+.isBlog .hero { margin-top: -20px; }
+@media (max-width: 760px) { .isBlog .hero { margin-top: -12px; } }
+
+/* BLOG bullet lists: tighter gap above, between and below the bullets */
+.isBlog .article .sectionBody ul,
+.isBlog .article .techSection ul,
+.isBlog .article .accordionContent ul { margin: 0 0 .7rem; }
+.isBlog .article .sectionBody ul > li,
+.isBlog .article .techSection ul > li,
+.isBlog .article .accordionContent ul > li { margin: 0 0 .2rem; line-height: 1.6; }
+.isBlog .article .sectionBody ul > li:last-child,
+.isBlog .article .techSection ul > li:last-child,
+.isBlog .article .accordionContent ul > li:last-child { margin-bottom: 0; }
+.isBlog .article .sectionBody p:has(+ ul),
+.isBlog .article .techSection p:has(+ ul) { margin-bottom: .45rem; }
+.isBlog .article .sectionBody ul ul { margin: .2rem 0 .1rem; }
+
+/* BLOG hero pills (category pill + tag pills) a little bigger */
+.isBlog .hero .kicker { font-size: .875rem; padding: 10px 20px; gap: 12px; }
+.isBlog .hero .kickerDot { width: 10px; height: 10px; }
+.isBlog .hero .metaPill { font-size: .875rem; padding: 10px 20px; }
+.isBlog .hero .metaRow { gap: 12px; }
+
+/* BLOG image block (image_section): same size as the old design (~82% of the text width, left aligned) */
+.isBlog .imageFigure { margin: 8px 0; }
+.isBlog .imageFigure img { width: 82%; max-width: 100%; aspect-ratio: 1.94 / 1; height: auto; object-fit: cover; margin: 0; border-radius: 0; box-shadow: none; }   /* always a rectangle, like the old design */
+.isBlog .imageFigure figcaption { text-align: left; }
+@media (max-width: 760px) { .isBlog .imageFigure img { width: 100%; } }
+
+/* BLOG bullet lists: even tighter spacing (above, between, below) */
+.isBlog .article .sectionBody ul,
+.isBlog .article .techSection ul,
+.isBlog .article .accordionContent ul { margin: 0 0 .4rem; }
+.isBlog .article .sectionBody ul > li,
+.isBlog .article .techSection ul > li,
+.isBlog .article .accordionContent ul > li { margin: 0; padding-left: .2rem; line-height: 1.5; }
+.isBlog .article .sectionBody p:has(+ ul),
+.isBlog .article .techSection p:has(+ ul) { margin-bottom: .25rem; }
+.isBlog .article .sectionBody ul ul { margin: .1rem 0 0; }
