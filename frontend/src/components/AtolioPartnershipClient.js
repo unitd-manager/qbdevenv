@@ -1,4 +1,5 @@
 "use client";
+/* eslint-disable @next/next/no-html-link-for-pages */
 import { useState, useEffect, useRef, Fragment } from 'react';
 import s from "../app/atolio-partnership2/style.module.css";
 
