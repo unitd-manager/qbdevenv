@@ -499,6 +499,23 @@
   margin-top: 32px;
 }
 
+/* Announcement row: left card stretches to the height of the right column,
+   so its bottom edge lines up with the "About the AWS AI Competency Partner program" link */
+.qb-aws .two.two-stretch {
+  align-items: stretch;
+}
+.qb-aws .two-stretch .ann {
+  display: flex;
+  flex-direction: column;
+}
+.qb-aws .two-stretch .ann .link-row {
+  margin-top: auto;
+  padding-top: 20px;
+}
+.qb-aws .two-stretch > .rv:not(.ann) .link-row {
+  margin-bottom: 0;
+}
+
 /* announcement */
 .qb-aws .ann {
   background: var(--navy);
@@ -585,7 +602,6 @@
 .qb-aws .flip {
   perspective: 1000px;
   height: 330px;
-  cursor: pointer;
 }
 .qb-aws .flip .in {
   position: relative;
@@ -594,9 +610,8 @@
   transition: transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
   transform-style: preserve-3d;
 }
-.qb-aws .flip:hover .in,
-.qb-aws .flip:focus-visible .in,
-.qb-aws .flip.on .in {
+/* Hover only: no tap/click flip */
+.qb-aws .flip:hover .in {
   transform: rotateY(180deg);
 }
 .qb-aws .face {
