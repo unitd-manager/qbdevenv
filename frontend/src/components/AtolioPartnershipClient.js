@@ -947,6 +947,9 @@ export default function AtolioPartnershipClient({ data }) {
               );
             })}
           </div>
+          {isBlog && block.faq_footer && String(block.faq_footer).trim() && (
+            <div className={s.sectionBody} style={{ marginTop: '1.5rem' }} dangerouslySetInnerHTML={{ __html: fr(block.faq_footer) }} />
+          )}
           <script
             type="application/ld+json"
             dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
