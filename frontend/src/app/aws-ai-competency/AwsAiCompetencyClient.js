@@ -114,7 +114,7 @@ const CASES = [
     to: 4,
     suf: 'x',
     text: 'faster document processing',
-    url: 'https://www.qbotica.com/customer-success-stories/how-a-government-organization-started-document-processing-4x-faster-with-qbotica',
+    url: 'https://www.qbotica.com/case-studies/how-a-government-organization-started-document-processing-4x-faster-with-qbotica',
   },
   {
     tag: 'Technology',
@@ -555,7 +555,6 @@ export default function AwsAiCompetencyClient() {
         <div className="wrap">
           <div className="head">
             <h2>Generative AI Applications in customer work</h2>
-            <p className="lead">The four case studies on qBotica’s AWS Partner profile.</p>
           </div>
           <div className="grid g4">
             {CASES.map((c) => (
