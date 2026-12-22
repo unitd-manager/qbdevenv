@@ -1,4 +1,5 @@
 "use client";
+/* eslint-disable @next/next/no-html-link-for-pages */
 import { useState, useEffect, useRef, Fragment } from 'react';
 import s from "../app/atolio-partnership2/style.module.css";
 
@@ -211,9 +212,14 @@ function formatInline(input, blog = false) {
 // Titles / headings (H2): allows **bold** and [links](…) inside the heading text
 const formatTitle = (t) => formatInline(String(t || '').replace(/^\s*#{1,6}\s+/, '').trim(), true);
 
-// bullet markers accepted: "- ", "– " (en dash), "— " (em dash), "• "
-const BULLET_LINE = /^\s*(?:[-\u2013\u2014\u2022])\s+(.*)$/;
-const BULLET_TEST = /^\s*[-\u2013\u2014\u2022]\s+/m;
+// bullet markers accepted at the start of a line (typed text OR what WordPress/Word produce):
+//   -  –  —  •  ·  ●  ○  ▪  ■  ◦   (also as &ndash; &mdash; &bull; &#8211; … entities)   and  "* "
+// "- item", "-item" (when followed by a capital / quote / bracket), "–item", "&nbsp;- item" all work.
+const WS = '(?:\\s|&nbsp;|&#160;|\\u00a0)';
+const MARK = '(?:[-\\u2013\\u2014\\u2022\\u00b7\\u25cf\\u25cb\\u25aa\\u25a0\\u25e6]|&ndash;|&mdash;|&bull;|&middot;|&#8211;|&#8212;|&#8226;|&#x2013;|&#x2014;|&#x2022;)';
+const BULLET_CORE = `${WS}*(?:${MARK}(?:${WS}+|(?=[A-Z\\u201c\\u2018"'(\\[*]))|\\*${WS}+)`;
+const BULLET_LINE = new RegExp(`^${BULLET_CORE}([\\s\\S]*)$`);
+const BULLET_TEST = new RegExp(`^${BULLET_CORE}`, 'm');
 
 function stripHeadingMarker(text) {
   return String(text || '').replace(/^\s*#{1,6}\s+/, '').trim();
@@ -245,7 +251,7 @@ function formatRich(html, blog = false) {
           return imgLines.map((l) => { const m = l.match(IMG_ONLY); return figureHtml(m[1], m[2]); }).join('');
         }
         // "- item" lines -> bullet list (mixed text + bullets in one block is fine)
-        if (BULLET_TEST.test(txt)) {
+        if (blog && BULLET_TEST.test(txt)) {
           const parts = [];
           let list = [];
           let text = [];
@@ -266,7 +272,7 @@ function formatRich(html, blog = false) {
     // HTML (WYSIWYG) paragraphs whose lines start with "– " / "- " / "• " -> real bullet list
     out = out.replace(/<p(\s[^>]*)?>([\s\S]*?)<\/p>/gi, (full, attrs, inner) => {
       const lines = inner.split(/<br\s*\/?>|\n/i).map((l) => l.trim()).filter(Boolean);
-      if (!lines.some((l) => BULLET_LINE.test(l))) return full;
+      if (!blog || !lines.some((l) => BULLET_LINE.test(l))) return full;
       const parts = [];
       let list = [];
       let text = [];
@@ -279,6 +285,7 @@ function formatRich(html, blog = false) {
       flushText(); flushList();
       return parts.join('');
     });
+    if (blog) out = out.replace(/<\/ul>\s*<ul>/gi, '');
     out = out
       .replace(/<p(?:\s[^>]*)?>\s*#{1,4}\s+([\s\S]*?)<\/p>/gi, '<h3>$1</h3>')
       .replace(/<(h[1-6])([^>]*)>([\s\S]*?)<\/\1>/gi, (_, tag, attrs, content) =>
@@ -304,6 +311,99 @@ function renderCtaTitle(title) {
   return (<>{words.slice(0, -2).join(' ')} <em>{words.slice(-2).join(' ')}</em></>);
 }
 
+// ---------------------------------------------------------------------------
+// Blog hero helpers (used only by the new blog hero styles)
+// ---------------------------------------------------------------------------
+const HERO_STYLES = ['editorial', 'centered', 'dark'];
+const heroStyleOf = (hero) => {
+  const v = hero?.hero_style;
+  const val = typeof v === 'object' && v ? v.value : v;
+  return HERO_STYLES.includes(val) ? val : 'classic';
+};
+
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+// "2026-09-07T10:00:00" -> { iso: '2026-09-07', label: 'September 7, 2026' }  (no timezone maths = no hydration mismatch)
+function parseDay(value) {
+  const m = String(value || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (!m) return null;
+  const mon = Number(m[2]);
+  if (mon < 1 || mon > 12) return null;
+  return { iso: `${m[1]}-${m[2]}-${m[3]}`, label: `${MONTHS[mon - 1]} ${Number(m[3])}, ${m[1]}`, t: Date.UTC(+m[1], mon - 1, +m[3]) };
+}
+// "September 7, 2026" (text typed in Press Meta) -> same shape
+function parseLabelDay(text) {
+  const m = String(text || '').match(/([A-Za-z]+)\.?\s+(\d{1,2}),?\s+(\d{4})/);
+  if (!m) return null;
+  const idx = MONTHS.findIndex((x) => x.toLowerCase().startsWith(m[1].toLowerCase().slice(0, 3)));
+  if (idx < 0) return null;
+  const mm = String(idx + 1).padStart(2, '0');
+  return parseDay(`${m[3]}-${mm}-${String(m[2]).padStart(2, '0')}`);
+}
+
+const plainText = (v) =>
+  String(v || '')
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/[*#]+/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+const slugifyId = (t) =>
+  plainText(t).toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60);
+
+// all readable text of the body layouts -> reading time
+function wordsOfLayouts(layouts) {
+  let n = 0;
+  const walk = (v, key = '') => {
+    if (v == null) return;
+    if (typeof v === 'string') {
+      if (/url|image|logo|color|avatar|photo|link|email|slug|acf_fc_layout|style/i.test(key)) return;
+      n += plainText(v).split(/\s+/).filter(Boolean).length;
+    } else if (Array.isArray(v)) v.forEach((x) => walk(x, key));
+    else if (typeof v === 'object') Object.entries(v).forEach(([k, x]) => walk(x, k));
+  };
+  layouts.forEach((l) => {
+    if (BODY_TYPES.includes(l.acf_fc_layout) && l.acf_fc_layout !== 'author_box') walk(l);
+  });
+  return n;
+}
+
+function ShareRow({ slug, title }) {
+  const [url, setUrl] = useState(`https://www.qbotica.com/blog/${slug || ''}`);
+  const [copied, setCopied] = useState(false);
+  useEffect(() => {
+    setUrl(`${window.location.origin}${window.location.pathname}`);
+  }, []);
+  const u = encodeURIComponent(url);
+  const t = encodeURIComponent(title || '');
+  const items = [
+    { key: 'linkedin', label: 'Share on LinkedIn', href: `https://www.linkedin.com/sharing/share-offsite/?url=${u}` },
+    { key: 'x', label: 'Share on X', href: `https://twitter.com/intent/tweet?url=${u}&text=${t}` },
+    { key: 'facebook', label: 'Share on Facebook', href: `https://www.facebook.com/sharer/sharer.php?u=${u}` },
+  ];
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1800);
+    } catch (e) { /* clipboard blocked: ignore */ }
+  };
+  return (
+    <div className={s.bhShare}>
+      <span className={s.bhShareLabel}>Share</span>
+      {items.map((x) => (
+        <a key={x.key} href={x.href} target="_blank" rel="noopener noreferrer" aria-label={x.label} title={x.label}>
+          <SocialIcon name={x.key} />
+        </a>
+      ))}
+      <button type="button" onClick={copy} aria-label="Copy link" title={copied ? 'Copied!' : 'Copy link'}>
+        <SocialIcon name="copy" />
+      </button>
+    </div>
+  );
+}
+
 function SocialIcon({ name }) {
   const common = { width: 18, height: 18, viewBox: '0 0 24 24', 'aria-hidden': true, focusable: 'false' };
   const stroke = { fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round' };
@@ -318,6 +418,8 @@ function SocialIcon({ name }) {
       return (<svg {...common} {...stroke}><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" /></svg>);
     case 'email':
       return (<svg {...common} {...stroke}><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M3 7l9 6 9-6" /></svg>);
+    case 'copy':
+      return (<svg {...common} {...stroke}><path d="M10 14a4 4 0 005.66 0l3-3a4 4 0 00-5.66-5.66l-1 1" /><path d="M14 10a4 4 0 00-5.66 0l-3 3a4 4 0 005.66 5.66l1-1" /></svg>);
     default:
       return (<svg {...common} {...stroke}><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z" /></svg>);
   }
@@ -331,8 +433,37 @@ export default function AtolioPartnershipClient({ data }) {
   const fr = (x) => formatRich(x, isBlog);
   const fi = (x) => formatInline(x, isBlog);
 
+  // "In this article" list + heading ids (blogs only): one id per H2 so the hero can link to it
+  const headingIds = new Map();
+  const tocItems = [];
+  if (isBlog) {
+    const seen = {};
+    layouts.forEach((l) => {
+      const t = l.acf_fc_layout;
+      let label = '';
+      if ((t === 'intro_section' || t === 'content_section') && l.section_content?.trim()) label = l.section_heading;
+      else if (t === 'faq_section' && (l.faq_items || []).some((f) => f.faq_question && f.faq_answer)) label = l.faq_title || 'Frequently Asked Questions';
+      else if (t === 'case_study' && (l.case_title || l.case_content)) label = l.case_title;
+      label = plainText(label);
+      if (!label) return;
+      let id = slugifyId(label) || 'section';
+      seen[id] = (seen[id] || 0) + 1;
+      if (seen[id] > 1) id = `${id}-${seen[id]}`;
+      headingIds.set(l, id);
+      tocItems.push({ id, label });
+    });
+  }
+  const goTo = (e, id) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    e.preventDefault();
+    el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    try { window.history.replaceState(null, '', `#${id}`); } catch (err) { /* ignore */ }
+  };
+
   const [openItem, setOpenItem] = useState('a0');
   const [openFaq, setOpenFaq] = useState(null);
+  const [heroDims, setHeroDims] = useState(null); // picture size measured in the browser (when WordPress did not send it)
   const toggle = (key) => setOpenItem((prev) => (prev === key ? null : key));
 
   // Spotlight: if an image is set in the "Spotlight Image" field (blog pages) show
@@ -368,23 +499,169 @@ export default function AtolioPartnershipClient({ data }) {
     );
   };
 
+  // ---- New blog hero styles: editorial / centered / dark (blogs only; "classic" keeps the original hero) ----
+  const renderBlogHero = (hero, spotlight, key, style) => {
+    const title = plainText(`${hero.headline_before || ''} ${hero.hero_headline || ''} ${hero.headline_after || ''}`);
+    const pm = layouts.find((l) => l.acf_fc_layout === 'press_meta') || {};
+    const author = layouts.find((l) => l.acf_fc_layout === 'author_box') || {};
+    const authorPhoto = typeof author.author_photo === 'string' ? { url: author.author_photo } : author.author_photo;
+    const authorName = author.author_name || 'qBotica Team';
+    const initials = authorName.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
+
+    // Dates: Press Meta "Published" text wins (editor controlled), else the WordPress publish date
+    const wpDay = parseDay(data?.date);
+    const pubDay = parseLabelDay(pm.published_date) || wpDay;
+    const modDay = parseDay(data?.modified);
+    const showUpdated = !!(modDay && pubDay && modDay.t - pubDay.t > 24 * 3600 * 1000);
+    const minutes = Math.max(1, Math.round(wordsOfLayouts(layouts) / 220));
+    const crumbLast = title.length > 70 ? `${title.slice(0, 67)}...` : title;
+
+    const text = (
+      <div className={s.bhText}>
+        <nav className={s.bhCrumbs} aria-label="Breadcrumb">
+          <ol>
+            <li><a href="/">Home</a></li>
+            <li><a href="/blog">Blog</a></li>
+            <li aria-current="page"><span>{crumbLast}</span></li>
+          </ol>
+        </nav>
+        {hero._hero_kicker && (
+          <div className={`${s.kicker} ${s.bhKicker}`}>
+            <span className={s.kickerDot} /> {hero._hero_kicker}
+          </div>
+        )}
+        <h1 className={s.bhTitle}>
+          {hero.headline_before} <em>{hero.hero_headline}</em> {hero.headline_after}
+        </h1>
+        <div className={s.bhByline}>
+          <div className={s.bhAuthor}>
+            {authorPhoto?.url ? (
+              <img className={s.bhAvatar} src={authorPhoto.url} alt={authorName} width="44" height="44" />
+            ) : (
+              <span className={s.bhAvatarInitials} aria-hidden="true">{initials || 'qB'}</span>
+            )}
+            <span className={s.bhAuthorText}>
+              <span className={s.bhAuthorName}>{authorName}</span>
+              {author.author_designation && <span className={s.bhAuthorRole}>{author.author_designation}</span>}
+            </span>
+          </div>
+          <ul className={s.bhFacts}>
+            {pubDay && <li><time dateTime={pubDay.iso}>{pubDay.label}</time></li>}
+            {showUpdated && <li>Updated <time dateTime={modDay.iso}>{modDay.label}</time></li>}
+            <li>{minutes} min read</li>
+          </ul>
+        </div>
+        {(hero.hero_tags || []).length > 0 && (
+          <div className={`${s.metaRow} ${s.bhTags}`}>
+            {hero.hero_tags.map((tag, i) => (
+              <span key={i} className={s.metaPill}>{tag.tag_label}</span>
+            ))}
+          </div>
+        )}
+        {style !== 'dark' && <ShareRow slug={data?.slug} title={title} />}
+      </div>
+    );
+
+    const toc =
+      style === 'dark' && tocItems.length >= 2 ? (
+        <nav className={s.bhToc} aria-label="In this article">
+          <div className={s.bhTocHead}>
+            <span className={s.bhTocLabel}>In this article</span>
+            <ShareRow slug={data?.slug} title={title} />
+          </div>
+          <ol className={s.bhTocList}>
+            {tocItems.slice(0, 8).map((it, i) => (
+              <li key={it.id}>
+                <a href={`#${it.id}`} onClick={(e) => goTo(e, it.id)}>
+                  <span>{String(i + 1).padStart(2, '0')}</span>
+                  {it.label}
+                </a>
+              </li>
+            ))}
+          </ol>
+        </nav>
+      ) : null;
+
+    const cls = { editorial: s.bhEditorial, centered: s.bhCentered, dark: s.bhDark }[style];
+    return (
+      <section key={key} className={`${s.bhHero} ${cls}`}>
+        <div className={s.bhInner}>
+          {text}
+          {toc}
+        </div>
+      </section>
+    );
+  };
+
+  // ---- Blog hero (default for blogs): plain dark hero - back link, category | date, title, short summary. No picture. ----
+  const renderInsightHero = (hero, key) => {
+    const title = plainText(`${hero.headline_before || ''} ${hero.hero_headline || ''} ${hero.headline_after || ''}`);
+    const pm = layouts.find((l) => l.acf_fc_layout === 'press_meta') || {};
+    const day = parseLabelDay(pm.published_date) || parseDay(data?.date);
+    const category = pm.category || hero._hero_kicker || '';
+    const summary = plainText(hero.hero_summary);
+    return (
+      <section key={key} className={s.ihero}>
+        <div className={s.iheroInner}>
+          <a href="/newsroom" className={s.iheroBack}><span aria-hidden="true">&larr;</span> Back to all insights</a>
+          {(category || day) && (
+            <div className={s.iheroMeta}>
+              {category && <span className={s.iheroCat}>{category}</span>}
+              {category && day && <span className={s.iheroSep} aria-hidden="true" />}
+              {day && <time dateTime={day.iso}>{day.label}</time>}
+            </div>
+          )}
+          <h1 className={s.iheroTitle}>{title}</h1>
+          {summary && <p className={s.iheroDek}>{summary}</p>}
+        </div>
+      </section>
+    );
+  };
+
   const renderHero = (hero, spotlight, key) => {
+    const heroStyle = isBlog && hero ? heroStyleOf(hero) : 'classic';
+    if (heroStyle !== 'classic') return renderBlogHero(hero, spotlight, key, heroStyle);
+    if (isBlog && hero) return renderInsightHero(hero, key);
     const heroImg =
       typeof spotlight?.spotlight_image === 'string'
         ? { url: spotlight.spotlight_image }
         : spotlight?.spotlight_image;
     const hasImg = !!heroImg?.url;
+    // blogs: hero height follows the picture so it fills the right side top to bottom (no strip above/below).
+    // Very tall pictures are capped (ratio >= 1.9) and shown whole on the plain navy panel.
+    let heroRatio = null;
+    let heroFit = false;
+    const dimW = Number(heroImg?.width) > 0 && Number(heroImg?.height) > 0 ? Number(heroImg.width) : heroDims?.w;
+    const dimH = Number(heroImg?.width) > 0 && Number(heroImg?.height) > 0 ? Number(heroImg.height) : heroDims?.h;
+    if (isBlog && hasImg && dimW > 0 && dimH > 0) {
+      const r = dimW / (0.64 * dimH);
+      heroFit = r < 1.9;
+      heroRatio = Math.max(r, 1.9).toFixed(4);
+    }
     return (
-    <section key={key} className={`${s.hero} ${hasImg ? s.heroHasImage : ''}`}>
+    <section
+      key={key}
+      className={`${s.hero} ${hasImg ? s.heroHasImage : ''}${heroFit ? ` ${s.heroFitContain}` : ''}`}
+      style={heroRatio ? { '--hero-ratio': heroRatio } : undefined}
+    >
       {hasImg && (
         <div className={s.heroBgImage} role="img" aria-label={heroImg.alt || hero?.hero_headline || ''}>
+          {!isBlog && (
           <div className={s.heroBgBackdrop} aria-hidden="true">
             <img src={heroImg.url} alt="" />
           </div>
+          )}
           <div className={s.heroBgCard}>
             <div className={s.heroBgFrame}>
               <div className={s.heroBgPhoto}>
-                <img src={heroImg.url} alt={heroImg.alt || hero?.hero_headline || ''} />
+                <img
+                  src={heroImg.url}
+                  alt={heroImg.alt || hero?.hero_headline || ''}
+                  ref={isBlog ? (el) => {
+                    if (el && el.complete && el.naturalWidth && !heroDims) setHeroDims({ w: el.naturalWidth, h: el.naturalHeight });
+                  } : undefined}
+                  onLoad={isBlog ? (e) => setHeroDims({ w: e.currentTarget.naturalWidth, h: e.currentTarget.naturalHeight }) : undefined}
+                />
               </div>
             </div>
           </div>
@@ -399,16 +676,20 @@ export default function AtolioPartnershipClient({ data }) {
               </div>
             )}
 
+            {/* Blogs: no qBotica logo in the hero (only a partner logo, if one is set). Other pages unchanged. */}
+            {(!isBlog || hero.partner_2_logo?.url) && (
             <div className={s.heroPartnerRow}>
+              {!isBlog && (
               <div className={s.heroPartnerPill}>
                 <TrimmedLogo
                   src={hero.partner_1_logo_src || hero.partner_1_logo?.url || '/assets/images/logo-front.webp'}
                   alt="qBotica"
                 />
               </div>
+              )}
               {hero.partner_2_logo?.url && (
                 <>
-                  <span className={s.heroX}>&times;</span>
+                  {!isBlog && <span className={s.heroX}>&times;</span>}
                   <div className={s.heroPartnerPill}>
                     <TrimmedLogo
                       src={hero.partner_2_logo_src || hero.partner_2_logo.url}
@@ -418,11 +699,12 @@ export default function AtolioPartnershipClient({ data }) {
                 </>
               )}
             </div>
+            )}
 
             <h1>
               {hero.headline_before} <em>{hero.hero_headline}</em> {hero.headline_after}
             </h1>
-            <p className={s.heroSummary}>{hero.hero_summary}</p>
+            {!isBlog && <p className={s.heroSummary}>{hero.hero_summary}</p>}
 
             <div className={s.metaRow}>
               {(hero.hero_tags || []).map((tag, i) => (
@@ -453,12 +735,13 @@ export default function AtolioPartnershipClient({ data }) {
   const renderAccordions = (items) => {
     const abouts = items.filter((l) => l.acf_fc_layout === 'about_companies');
     const contacts = items.filter((l) => l.acf_fc_layout === 'media_contact');
+    const aboutItems = abouts.flatMap((a) => a.accordion_items || []);
     let n = 0;
     return (
       <section className={s.articleSection}>
         <h2 className={s.sectionTitle}>About the Companies</h2>
         <div className={s.accordionWrap}>
-          {abouts.flatMap((a) => a.accordion_items || []).map((item, i) => {
+          {aboutItems.map((item, i) => {
             const key = `a${n++}`;
             return (
               <div key={`about-${i}`} className={`${s.accordion} ${openItem === key ? s.accordionActive : ''}`}>
@@ -582,7 +865,7 @@ export default function AtolioPartnershipClient({ data }) {
       return (
         <section key={idx} className={s.articleSection}>
           {block.section_heading && (isBlog ? (
-            <h2 className={s.sectionTitle}>
+            <h2 className={s.sectionTitle} id={headingIds.get(block)}>
               <span dangerouslySetInnerHTML={{ __html: formatTitle(block.section_heading) }} />
             </h2>
           ) : (
@@ -636,7 +919,7 @@ export default function AtolioPartnershipClient({ data }) {
       return (
         <section key={idx} className={s.articleSection}>
           {isBlog ? (
-            <h2 className={s.sectionTitle}>
+            <h2 className={s.sectionTitle} id={headingIds.get(block)}>
               <span dangerouslySetInnerHTML={{ __html: formatTitle(block.faq_title) || 'Frequently Asked Questions' }} />
             </h2>
           ) : (
@@ -745,7 +1028,7 @@ export default function AtolioPartnershipClient({ data }) {
           <div className={s.caseCard}>
             <span className={s.caseLabel}>{block.case_label || 'Case Study'}</span>
             {block.case_title && (
-              <h2 className={s.caseTitle} dangerouslySetInnerHTML={{ __html: formatTitle(block.case_title) }} />
+              <h2 className={s.caseTitle} id={headingIds.get(block)} dangerouslySetInnerHTML={{ __html: formatTitle(block.case_title) }} />
             )}
             {block.case_client && <p className={s.caseClient}>{block.case_client}</p>}
             {cimg?.url && <img className={s.caseImage} src={cimg.url} alt={cimg.alt || block.case_title || ''} loading="lazy" />}
@@ -785,6 +1068,36 @@ export default function AtolioPartnershipClient({ data }) {
               </div>
             ))}
           </div>
+        </section>
+      );
+    }
+
+    if (type === 'market_focus' && isBlog) {
+      // Blog: text boxes accept links, emails, URLs, bullets and paragraphs, like the other content sections
+      const l1 = block.market_focus_link_1_url;
+      const l2 = block.market_focus_link_2_url;
+      return (
+        <section key={idx} className={s.articleSection}>
+          <h2 className={s.sectionTitle} dangerouslySetInnerHTML={{ __html: formatTitle(block.market_focus_title) }} />
+          {(block.market_tags || []).some((tag) => tag.tag_name) && (
+            <div className={s.marketTags}>
+              {(block.market_tags || []).filter((tag) => tag.tag_name).map((tag, i) => (
+                <span key={i} className={`${s.marketTag} ${tag.is_active ? s.marketTagActive : ''}`}>
+                  {tag.tag_name}
+                </span>
+              ))}
+            </div>
+          )}
+          {block.market_focus_description && (
+            <div className={s.sectionBody} dangerouslySetInnerHTML={{ __html: fr(block.market_focus_description) }} />
+          )}
+          {l1 && (
+            <p>
+              {block.market_focus_links_text}{' '}
+              <a {...linkProps(l1)}>{block.market_focus_link_1_text}</a>
+              {l2 && (<>{' '}and{' '}<a {...linkProps(l2)}>{block.market_focus_link_2_text}</a></>)}.
+            </p>
+          )}
         </section>
       );
     }
@@ -955,7 +1268,7 @@ export default function AtolioPartnershipClient({ data }) {
   );
 
   return (
-    <div className={isBlog ? `${s.apPage} ${s.isBlog}` : s.apPage}>
+    <div className={isBlog ? `${s.apPage} ${s.isBlog}` : data?.type === 'newsroom' ? `${s.apPage} ${s.isNewsroom}` : s.apPage}>
       {sections.map((sec, i) => {
         switch (sec.kind) {
           case 'hero': return renderHero(sec.hero, sec.spotlight, i);
