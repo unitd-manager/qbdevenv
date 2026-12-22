@@ -593,9 +593,35 @@ export default function AtolioPartnershipClient({ data }) {
     );
   };
 
+  // ---- Blog hero (default for blogs): plain dark hero - back link, category | date, title, short summary. No picture. ----
+  const renderInsightHero = (hero, key) => {
+    const title = plainText(`${hero.headline_before || ''} ${hero.hero_headline || ''} ${hero.headline_after || ''}`);
+    const pm = layouts.find((l) => l.acf_fc_layout === 'press_meta') || {};
+    const day = parseLabelDay(pm.published_date) || parseDay(data?.date);
+    const category = pm.category || hero._hero_kicker || '';
+    const summary = plainText(hero.hero_summary);
+    return (
+      <section key={key} className={s.ihero}>
+        <div className={s.iheroInner}>
+          <a href="/newsroom" className={s.iheroBack}><span aria-hidden="true">&larr;</span> Back to all insights</a>
+          {(category || day) && (
+            <div className={s.iheroMeta}>
+              {category && <span className={s.iheroCat}>{category}</span>}
+              {category && day && <span className={s.iheroSep} aria-hidden="true" />}
+              {day && <time dateTime={day.iso}>{day.label}</time>}
+            </div>
+          )}
+          <h1 className={s.iheroTitle}>{title}</h1>
+          {summary && <p className={s.iheroDek}>{summary}</p>}
+        </div>
+      </section>
+    );
+  };
+
   const renderHero = (hero, spotlight, key) => {
     const heroStyle = isBlog && hero ? heroStyleOf(hero) : 'classic';
     if (heroStyle !== 'classic') return renderBlogHero(hero, spotlight, key, heroStyle);
+    if (isBlog && hero) return renderInsightHero(hero, key);
     const heroImg =
       typeof spotlight?.spotlight_image === 'string'
         ? { url: spotlight.spotlight_image }
@@ -709,12 +735,13 @@ export default function AtolioPartnershipClient({ data }) {
   const renderAccordions = (items) => {
     const abouts = items.filter((l) => l.acf_fc_layout === 'about_companies');
     const contacts = items.filter((l) => l.acf_fc_layout === 'media_contact');
+    const aboutItems = abouts.flatMap((a) => a.accordion_items || []);
     let n = 0;
     return (
       <section className={s.articleSection}>
         <h2 className={s.sectionTitle}>About the Companies</h2>
         <div className={s.accordionWrap}>
-          {abouts.flatMap((a) => a.accordion_items || []).map((item, i) => {
+          {aboutItems.map((item, i) => {
             const key = `a${n++}`;
             return (
               <div key={`about-${i}`} className={`${s.accordion} ${openItem === key ? s.accordionActive : ''}`}>
@@ -1045,6 +1072,36 @@ export default function AtolioPartnershipClient({ data }) {
       );
     }
 
+    if (type === 'market_focus' && isBlog) {
+      // Blog: text boxes accept links, emails, URLs, bullets and paragraphs, like the other content sections
+      const l1 = block.market_focus_link_1_url;
+      const l2 = block.market_focus_link_2_url;
+      return (
+        <section key={idx} className={s.articleSection}>
+          <h2 className={s.sectionTitle} dangerouslySetInnerHTML={{ __html: formatTitle(block.market_focus_title) }} />
+          {(block.market_tags || []).some((tag) => tag.tag_name) && (
+            <div className={s.marketTags}>
+              {(block.market_tags || []).filter((tag) => tag.tag_name).map((tag, i) => (
+                <span key={i} className={`${s.marketTag} ${tag.is_active ? s.marketTagActive : ''}`}>
+                  {tag.tag_name}
+                </span>
+              ))}
+            </div>
+          )}
+          {block.market_focus_description && (
+            <div className={s.sectionBody} dangerouslySetInnerHTML={{ __html: fr(block.market_focus_description) }} />
+          )}
+          {l1 && (
+            <p>
+              {block.market_focus_links_text}{' '}
+              <a {...linkProps(l1)}>{block.market_focus_link_1_text}</a>
+              {l2 && (<>{' '}and{' '}<a {...linkProps(l2)}>{block.market_focus_link_2_text}</a></>)}.
+            </p>
+          )}
+        </section>
+      );
+    }
+
     if (type === 'market_focus') {
       return (
         <section key={idx} className={s.articleSection}>
@@ -1211,7 +1268,7 @@ export default function AtolioPartnershipClient({ data }) {
   );
 
   return (
-    <div className={isBlog ? `${s.apPage} ${s.isBlog}` : s.apPage}>
+    <div className={isBlog ? `${s.apPage} ${s.isBlog}` : data?.type === 'newsroom' ? `${s.apPage} ${s.isNewsroom}` : s.apPage}>
       {sections.map((sec, i) => {
         switch (sec.kind) {
           case 'hero': return renderHero(sec.hero, sec.spotlight, i);

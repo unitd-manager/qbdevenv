@@ -990,3 +990,60 @@
 .isBlog .article .sectionBody p:has(+ ul),
 .isBlog .article .techSection p:has(+ ul) { margin-bottom: .25rem; }
 .isBlog .article .sectionBody ul ul { margin: .1rem 0 0; }
+
+/* ===== BLOG hero on phones: text first, picture underneath (no overlap with the title) ===== */
+@media (max-width: 760px) {
+  .isBlog .heroHasImage {
+    display: flex; flex-direction: column; align-items: stretch;
+    min-height: 0; height: auto;
+    padding: 20px 5% 0;
+  }
+  .isBlog .heroHasImage .heroInner { order: 1; padding: 0 0 24px; }
+  .isBlog .heroHasImage .heroBgImage {
+    order: 2; position: relative; inset: auto; clip-path: none; height: auto;
+    margin: 0 -5.5%; width: auto;
+  }
+  .isBlog .heroHasImage .heroBgCard { position: relative; top: auto; left: auto; right: auto; bottom: auto; transform: none; }
+  .isBlog .heroHasImage .heroBgFrame,
+  .isBlog .heroHasImage .heroBgPhoto { height: auto; }
+  .isBlog .heroHasImage .heroBgPhoto img { position: static; width: 100%; height: auto; object-fit: contain; display: block; }
+}
+
+/* ===== BLOG section headings: no orange dot (H2 bullets removed) ===== */
+.isBlog .sectionTitle::before { display: none; }
+.isBlog .sectionTitle { gap: 0; }
+
+/* ===== BLOG hero (default): plain dark hero, no picture - blog pages only ===== */
+.ihero {
+  position: relative; overflow: hidden; color: #fff;
+  padding: 56px 0 88px;
+  background:
+    radial-gradient(900px 520px at 100% 0%, rgba(40, 72, 128, .45), transparent 62%),
+    radial-gradient(700px 420px at 100% 100%, rgba(120, 70, 40, .22), transparent 60%),
+    linear-gradient(135deg, #0A1020 0%, #0D1526 55%, #14203A 100%);
+}
+.iheroInner { max-width: 1600px; margin: 0 auto; padding: 0 8%; }
+.apPage a.iheroBack, .iheroBack {
+  display: inline-flex; align-items: center; gap: 10px;
+  color: rgba(255, 255, 255, .88); font-size: 1rem; font-weight: 500; text-decoration: none;
+}
+.apPage a.iheroBack:hover { color: var(--orange); }
+.iheroMeta { display: flex; align-items: center; flex-wrap: wrap; gap: 0; margin: 56px 0 22px; font-size: 1.05rem; color: rgba(255, 255, 255, .82); }
+.iheroCat { color: #FF9A3D; font-weight: 700; }
+.iheroSep { width: 1px; height: 16px; margin: 0 18px; background: rgba(255, 255, 255, .35); }
+.iheroTitle {
+  margin: 0; color: #fff; font-weight: 800; letter-spacing: -.02em; line-height: 1.12;
+  font-size: clamp(32px, 4.4vw, 62px); max-width: 1100px;
+  text-wrap: balance; overflow-wrap: break-word;
+}
+.iheroDek { margin: 26px 0 0; max-width: 980px; color: rgba(255, 255, 255, .78); font-size: clamp(17px, 1.6vw, 24px); line-height: 1.6; }
+@media (max-width: 760px) {
+  .ihero { padding: 32px 0 64px; }
+  .iheroInner { padding: 0 5%; }
+  .iheroMeta { margin: 36px 0 16px; font-size: .95rem; }
+  .iheroTitle { font-size: clamp(28px, 8vw, 38px); }
+  .iheroDek { margin-top: 18px; }
+}
+
+/* NEWSROOM detail page only: hero title a little smaller */
+.isNewsroom .hero h1 { font-size: clamp(26px, 3.3vw, 42px); }
