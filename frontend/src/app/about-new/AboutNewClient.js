@@ -1,12 +1,17 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+/* eslint-disable @next/next/no-img-element */
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 
 const WP_UPLOADS = `${(process.env.NEXT_PUBLIC_WP_URL || 'https://qbadevadmin.unitdtechnologies.com').trim().replace(/\/+$/, '')}/wp-content/uploads`;
 
-// Photos: existing About page photos, cut out and placed on a shared gray background. LinkedIn links come from the existing About page (WordPress 'about_team_section'), matched by name.
-// tier 1 = founder, 2 = executive team, 3 = leadership team. Add a 'quote' when the approved quotes arrive.
+// Hero background: a real team photo shown in a navy colour scale (replaces the fast montage video).
+// To use a different team photo, drop it in /public/assets/images/ and change this path.
+const HERO_PHOTO = '/assets/images/aws-ai-competency/hero.webp';
+
+// Photos: existing About page photos, cut out and placed on a shared gray background. LinkedIn links come from the existing About page.
+// tier 1 = founder, 2 = executive team, 3 = leadership team.
 const leaders = [
   { name: 'Mahesh Vinayagam', title: 'CEO and Founder', tier: 1, photo: '/assets/images/leaders/mahesh-vinayagam.webp', linkedin: 'https://www.linkedin.com/in/maheshvinayagam/' },
   { name: 'Bejoe Mathew', title: 'Chief Strategy Officer', tier: 2, photo: '/assets/images/leaders/bejoe-mathew.webp', linkedin: 'https://www.linkedin.com/in/bejoe-mathew-41450a14b' },
@@ -18,34 +23,44 @@ const leaders = [
   { name: 'Tricia D’souza', title: 'Global HR Manager', tier: 3, photo: '/assets/images/leaders/tricia-dsouza.webp', linkedin: 'https://www.linkedin.com/in/tricia-dsouza' },
   { name: 'Selva', title: 'SVP of Healthcare', tier: 3, photo: '/assets/images/leaders/selva.webp', linkedin: '' },
 ];
-
 const leaderTiers = [1, 2, 3].map((tier) => leaders.filter((l) => l.tier === tier));
 
-function LinkedInIcon() {
-  return (
-    <svg className="li-icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-      <path
-        fill="currentColor"
-        d="M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28ZM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12ZM7.12 20.45H3.56V9h3.56v11.45ZM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0Z"
-      />
-    </svg>
-  );
-}
+const VALUES = [
+  { name: 'Innovative', text: 'We challenge convention and find imaginative approaches to automation.' },
+  { name: 'Bold', text: 'We embrace new ideas, explore opportunities and act with courage.' },
+  { name: 'Smart', text: 'We combine experience, intelligence and efficiency to work with purpose.' },
+  { name: 'Kind', text: 'We value empathy, understanding and inclusive relationships.' },
+];
+
+const locations = [
+  { country: 'usa', img: `${WP_UPLOADS}/2025/09/nils-huenerfuerst-RcDEbNQsjHU-unsplash-1.webp`, label: 'United States', city: 'Phoenix', region: 'Arizona, USA', tz: 'America/Phoenix' },
+  { country: 'india', img: `${WP_UPLOADS}/2025/09/ahamed-sameel-8T7urQLgX6g-unsplash-1.webp`, label: 'India', city: 'Chennai', region: 'Tamil Nadu, India', tz: 'Asia/Kolkata' },
+  { country: 'canada', img: `${WP_UPLOADS}/2025/09/quebec-city-skyline-river-with-blue-sky-cloud-2.webp`, label: 'Canada', city: 'New Brunswick', region: 'Canada', tz: 'America/Moncton' },
+];
+
+// Draft copy kept until qBotica confirms the milestones
+const CHAPTERS = [
+  { label: 'Where it started', text: 'Founding story to be added: the year, the place and the idea qBotica was built on.' },
+  { label: 'How we grew', text: 'Key milestones to be added: new teams, offices, partnerships and customer wins.' },
+  {
+    label: 'Where we are today',
+    text: 'An Intelligent Automation as a Service provider and UiPath Diamond Partner, building an automation ecosystem for our customers.',
+  },
+];
+
+const localTime = (date, timeZone) => new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit', timeZone }).format(date);
 
 function LeaderCard({ leader }) {
   const body = (
     <>
       <span className="leader-photo">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={leader.photo} alt={leader.name} loading="lazy" width="480" height="480" />
       </span>
       <strong>{leader.name}</strong>
       <small>{leader.title}</small>
-      {leader.quote ? <q>{leader.quote}</q> : null}
       {leader.linkedin ? (
         <span className="leader-li">
-          <LinkedInIcon />
-          LinkedIn
+          <b>in</b> LinkedIn
         </span>
       ) : null}
     </>
@@ -56,7 +71,7 @@ function LeaderCard({ leader }) {
       href={leader.linkedin}
       target="_blank"
       rel="noopener noreferrer"
-      aria-label={`${leader.name}, ${leader.title} – LinkedIn profile (opens in a new tab)`}
+      aria-label={`${leader.name}, ${leader.title}: LinkedIn profile (opens in a new tab)`}
     >
       {body}
     </a>
@@ -65,41 +80,89 @@ function LeaderCard({ leader }) {
   );
 }
 
-const locations = [
-  {
-    country: 'usa',
-    img: `${WP_UPLOADS}/2025/09/nils-huenerfuerst-RcDEbNQsjHU-unsplash-1.webp`,
-    label: 'United States',
-    city: 'Phoenix',
-    region: 'Arizona, USA',
-    tz: 'America/Phoenix',
-  },
-  {
-    country: 'india',
-    img: `${WP_UPLOADS}/2025/09/ahamed-sameel-8T7urQLgX6g-unsplash-1.webp`,
-    label: 'India',
-    city: 'Chennai',
-    region: 'Tamil Nadu, India',
-    tz: 'Asia/Kolkata',
-  },
-  {
-    country: 'canada',
-    img: `${WP_UPLOADS}/2025/09/quebec-city-skyline-river-with-blue-sky-cloud-2.webp`,
-    label: 'Canada',
-    city: 'New Brunswick',
-    region: 'Canada',
-    tz: 'America/Moncton',
-  },
-];
+function OriginTimeline() {
+  const [step, setStep] = useState(0);
+  const tabRefs = useRef([]);
+  const last = CHAPTERS.length - 1;
 
-const localTime = (date, timeZone) =>
-  new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit', timeZone }).format(date);
+  const go = (i, focus = false) => {
+    const next = Math.max(0, Math.min(i, last));
+    setStep(next);
+    if (focus) tabRefs.current[next]?.focus();
+  };
+
+  const onKeyDown = (e, i) => {
+    let target;
+    if (e.key === 'ArrowRight') target = (i + 1) % CHAPTERS.length;
+    else if (e.key === 'ArrowLeft') target = (i - 1 + CHAPTERS.length) % CHAPTERS.length;
+    else if (e.key === 'Home') target = 0;
+    else if (e.key === 'End') target = last;
+    else return;
+    e.preventDefault();
+    go(target, true);
+  };
+
+  return (
+    <div className="origin-timeline">
+      {/* step-N class drives the orange progress line (no inline styles: blocked by the site CSP) */}
+      <div className={`timeline-track step-${step}`} role="tablist" aria-label="Company history">
+        {CHAPTERS.map((c, i) => (
+          <button
+            key={c.label}
+            ref={(el) => {
+              tabRefs.current[i] = el;
+            }}
+            type="button"
+            id={`origin-tab-${i}`}
+            role="tab"
+            aria-selected={i === step}
+            aria-controls={`origin-panel-${i}`}
+            tabIndex={i === step ? 0 : -1}
+            className={i < step ? 'done' : undefined}
+            onClick={() => go(i)}
+            onKeyDown={(e) => onKeyDown(e, i)}
+          >
+            <span className="timeline-dot" aria-hidden="true" />
+            <span className="timeline-label">{c.label}</span>
+          </button>
+        ))}
+      </div>
+      <div className="timeline-content">
+        {CHAPTERS.map((c, i) => (
+          <section
+            key={c.label}
+            className="timeline-panel"
+            role="tabpanel"
+            id={`origin-panel-${i}`}
+            aria-labelledby={`origin-tab-${i}`}
+            tabIndex={0}
+            hidden={i !== step}
+          >
+            <div className="timeline-chapter">
+              <h3>{c.label}</h3>
+            </div>
+            <p>{c.text}</p>
+          </section>
+        ))}
+        <div className="timeline-controls">
+          <button type="button" aria-label="Previous chapter" disabled={step === 0} onClick={() => go(step - 1)}>
+            ← Previous
+          </button>
+          <button type="button" aria-label="Next chapter" disabled={step === last} onClick={() => go(step + 1)}>
+            Next →
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export default function AboutNewClient() {
   const [tab, setTab] = useState('programs');
   const [country, setCountry] = useState('usa');
   const [now, setNow] = useState(null);
 
+  // Local times for the location panes, refreshed every 30 seconds
   useEffect(() => {
     setNow(new Date());
     const id = setInterval(() => setNow(new Date()), 30000);
@@ -110,26 +173,29 @@ export default function AboutNewClient() {
 
   return (
     <div className="qb-about">
+      {/* HERO */}
       <section className="hero">
-        {/* Sample hero video: fast-cut montage of existing About page photos, used to test performance. Swap for the final team video. */}
-        <video className="hero-video" autoPlay muted loop playsInline preload="metadata" poster="/assets/video/about-hero-poster.jpg" aria-hidden="true" tabIndex={-1}>
-          <source src="/assets/video/about-hero.mp4" type="video/mp4" />
-        </video>
+        <img className="hero-photo" src={HERO_PHOTO} alt="" aria-hidden="true" fetchPriority="high" />
         <div className="container">
-          <div className="eyebrow">ABOUT QBOTICA · THE PEOPLE BEHIND THE EXECUTION</div>
           <h1>
-            Built for innovation.
+            Built for innovation
             <br />
-            Driven by people.
+            Driven by people
           </h1>
           <p>
-            Behind every transformation is a team of people who believe in making work better. Discover the
-            leadership, values, culture and community that shape qBotica.
+            Behind every transformation is a team of people who believe in making work better. Discover the leadership, values, culture and
+            community that shape qBotica.
           </p>
           <div className="hero-actions">
-            <a className="btn primary" href="#story">Discover Our Story ↓</a>
-            <a className="btn ghost" href="#impact">See Our Impact ↓</a>
-            <a className="btn ghost" href="#origins">Discover Our Origins ↓</a>
+            <a className="btn primary" href="#story">
+              Discover Our Story ↓
+            </a>
+            <a className="btn ghost" href="#impact">
+              See Our Impact ↓
+            </a>
+            <a className="btn ghost" href="#origins">
+              Discover Our Origins ↓
+            </a>
           </div>
           <div className="hero-proof">
             <div className="proof">UiPath Diamond Partner</div>
@@ -139,24 +205,16 @@ export default function AboutNewClient() {
         </div>
       </section>
 
+      {/* STORY */}
       <section className="section scroll" id="story">
         <div className="container">
           <div className="head">
-            <div>
-              <div className="kicker">WHO WE ARE</div>
-              <h2>Technology moves forward. People make it possible.</h2>
-            </div>
+            <h2>Technology moves forward. People make it possible</h2>
           </div>
           <div className="story-grid">
             <article className="panel feature">
-              <div className="kicker" style={{ color: '#f7a56e' }}>Our purpose</div>
-              <h3 style={{ fontSize: 29, margin: '10px 0' }}>
-                Enabling organizations to become automation and future ready.
-              </h3>
-              <p>
-                Our people bring together intelligent automation, AI, practical delivery and the curiosity to rethink
-                how work gets done.
-              </p>
+              <h3>Enabling organizations to become automation and future ready</h3>
+              <p>Our people bring together intelligent automation, AI, practical delivery and the curiosity to rethink how work gets done.</p>
               <div className="tags">
                 <span className="tag">Innovation</span>
                 <span className="tag">Partnership</span>
@@ -164,23 +222,22 @@ export default function AboutNewClient() {
               </div>
             </article>
             <article className="panel">
-              <div className="kicker">Recognition &amp; credibility</div>
-              <h3>Certified. Trusted. Forward-looking.</h3>
+              <h3>Certified. Trusted. Forward-looking</h3>
               <p>qBotica&apos;s UiPath Diamond Partner status reflects its advanced automation practice and technical expertise.</p>
               <p>See how our expertise translates into outcomes for customers.</p>
-              <Link className="textlink" href="/customer-success-stories">Explore customer success stories ↗</Link>
+              <Link className="textlink" href="/customer-success-stories">
+                Explore customer success stories ↗
+              </Link>
             </article>
           </div>
         </div>
       </section>
 
-      <section className="section alt scroll" id="leadership">
+      {/* LEADERSHIP */}
+      <section className="section scroll" id="leadership">
         <div className="container">
           <div className="head">
-            <div>
-              <div className="kicker">OUR LEADERSHIP</div>
-              <h2>Meet the people leading qBotica.</h2>
-            </div>
+            <h2>Meet the people leading qBotica</h2>
           </div>
           <div className="leader-tree">
             {leaderTiers.map((tier, i) => (
@@ -194,46 +251,31 @@ export default function AboutNewClient() {
         </div>
       </section>
 
+      {/* VALUES: one typography-led block */}
       <section className="section scroll" id="values">
         <div className="container">
           <div className="head">
-            <div>
-              <div className="kicker">COMPANY ETHOS</div>
-              <h2>Four values. One shared mindset.</h2>
-            </div>
+            <h2>Four values, one shared mindset</h2>
           </div>
-          <div className="values">
-            <article className="value">
-              <div className="symbol">✦</div>
-              <h3>Innovative</h3>
-              <p>We challenge convention and find imaginative approaches to automation.</p>
-            </article>
-            <article className="value">
-              <div className="symbol">↗</div>
-              <h3>Bold</h3>
-              <p>We embrace new ideas, explore opportunities and act with courage.</p>
-            </article>
-            <article className="value">
-              <div className="symbol">◇</div>
-              <h3>Smart</h3>
-              <p>We combine experience, intelligence and efficiency to work with purpose.</p>
-            </article>
-            <article className="value">
-              <div className="symbol">♡</div>
-              <h3>Kind</h3>
-              <p>We value empathy, understanding and inclusive relationships.</p>
-            </article>
+          <div className="mindset-panel">
+            <div className="mindset-words">
+              {VALUES.map((v) => (
+                <article key={v.name}>
+                  <h3>{v.name}</h3>
+                  <p>{v.text}</p>
+                </article>
+              ))}
+            </div>
+            <div className="mindset-commitment">Together, we turn bold ideas into thoughtful solutions for people</div>
           </div>
         </div>
       </section>
 
-      <section className="section alt scroll" id="people">
+      {/* CULTURE */}
+      <section className="section scroll" id="people">
         <div className="container">
           <div className="head">
-            <div>
-              <div className="kicker">LIFE AT QBOTICA</div>
-              <h2>Our culture is something we build together.</h2>
-            </div>
+            <h2>Our culture is something we build together</h2>
           </div>
           <div className="culture-grid">
             <article className="culture">
@@ -258,36 +300,49 @@ export default function AboutNewClient() {
               </div>
             </article>
           </div>
-          <div
-            className="panel"
-            style={{ marginTop: 19, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 20, flexWrap: 'wrap' }}
-          >
+          <div className="panel careers-panel">
             <div>
-              <h3 style={{ margin: '0 0 4px' }}>Join our winning team</h3>
-              <p style={{ margin: 0 }}>Explore opportunities to grow with qBotica.</p>
+              <h3>Join our winning team</h3>
+              <p>Explore opportunities to grow with qBotica.</p>
             </div>
-            <Link className="btn primary" href="/careers">Explore Careers ↗</Link>
+            <Link className="btn primary" href="/careers">
+              Explore Careers ↗
+            </Link>
           </div>
         </div>
       </section>
 
+      {/* INCLUSION */}
       <section className="section scroll" id="inclusion">
         <div className="container">
           <div className="head">
-            <div>
-              <div className="kicker">DIVERSITY &amp; OPPORTUNITY</div>
-              <h2>Different perspectives. Stronger together.</h2>
-            </div>
+            <h2>Different perspectives. Stronger together</h2>
           </div>
           <div aria-label="Inclusion topics" className="tabs" role="tablist">
-            <button type="button" role="tab" className="tab" aria-selected={tab === 'programs'} onClick={() => setTab('programs')}>
+            <button
+              type="button"
+              role="tab"
+              className="tab"
+              id="programs-tab"
+              aria-controls="programs"
+              aria-selected={tab === 'programs'}
+              onClick={() => setTab('programs')}
+            >
               Our programs
             </button>
-            <button type="button" role="tab" className="tab" aria-selected={tab === 'commitment'} onClick={() => setTab('commitment')}>
+            <button
+              type="button"
+              role="tab"
+              className="tab"
+              id="commitment-tab"
+              aria-controls="commitment"
+              aria-selected={tab === 'commitment'}
+              onClick={() => setTab('commitment')}
+            >
               Our commitment
             </button>
           </div>
-          <div className={cls('tab-panel', tab === 'programs')} id="programs" role="tabpanel">
+          <div className="tab-panel" id="programs" role="tabpanel" aria-labelledby="programs-tab" hidden={tab !== 'programs'}>
             <div className="initiative-grid">
               <article className="initiative">
                 <h3>Women&apos;s Reboot Program</h3>
@@ -307,12 +362,12 @@ export default function AboutNewClient() {
               </article>
             </div>
           </div>
-          <div className={cls('tab-panel', tab === 'commitment')} id="commitment" role="tabpanel">
+          <div className="tab-panel" id="commitment" role="tabpanel" aria-labelledby="commitment-tab" hidden={tab !== 'commitment'}>
             <div className="panel">
-              <h3>Inclusion is part of how we work.</h3>
+              <h3>Inclusion is part of how we work</h3>
               <p>
-                qBotica&apos;s existing page describes its commitment to welcoming people across backgrounds, supporting
-                open dialogue, and engaging with communities through volunteering and leadership.
+                qBotica&apos;s existing page describes its commitment to welcoming people across backgrounds, supporting open dialogue, and
+                engaging with communities through volunteering and leadership.
               </p>
               <p>This content should retain its original intent and be reviewed with HR before publication.</p>
             </div>
@@ -324,57 +379,48 @@ export default function AboutNewClient() {
         </div>
       </section>
 
-      <section className="section alt scroll" id="impact">
+      {/* IMPACT */}
+      <section className="section scroll" id="impact">
         <div className="container">
           <div className="head">
-            <div>
-              <div className="kicker">COMMUNITY &amp; IMPACT</div>
-              <h2>Making an impact beyond technology.</h2>
-            </div>
+            <h2>Making an impact beyond technology</h2>
           </div>
           <div className="community-layout">
             <article className="community-card">
-              <div className="kicker">EDUCATION &amp; MENTORSHIP</div>
               <h3>Investing in the next generation</h3>
-              <p>
-                Mentorship, internships and hands-on learning opportunities connect emerging talent with experience in
-                automation and AI.
-              </p>
+              <p>Mentorship, internships and hands-on learning opportunities connect emerging talent with experience in automation and AI.</p>
               <details className="accordion">
                 <summary>How we support emerging talent</summary>
                 <p>
-                  qBotica&apos;s current About Us page describes guidance for students, young professionals and
-                  entrepreneurs, along with internships that provide exposure to real projects.
+                  qBotica&apos;s current About Us page describes guidance for students, young professionals and entrepreneurs, along with
+                  internships that provide exposure to real projects.
                 </p>
               </details>
             </article>
             <article className="community-card">
-              <div className="kicker">PARTNERSHIPS</div>
               <h3>Connecting opportunity with innovation</h3>
               <p>
-                Our current page features YLAI and Arizona State University as examples of qBotica&apos;s commitment to
-                education and entrepreneurial development.
+                Our current page features YLAI and Arizona State University as examples of qBotica&apos;s commitment to education and
+                entrepreneurial development.
               </p>
               <details className="accordion">
                 <summary>Explore partnership details</summary>
                 <p>
-                  YLAI focuses on emerging entrepreneurs. qBotica&apos;s ASU relationship emphasizes mentorship,
-                  collaboration and practical exposure to intelligent automation.
+                  YLAI focuses on emerging entrepreneurs. qBotica&apos;s ASU relationship emphasizes mentorship, collaboration and practical
+                  exposure to intelligent automation.
                 </p>
               </details>
             </article>
           </div>
-          <div className="panel" style={{ marginTop: 17 }}>
-            <div className="kicker">FUTURE STORY GALLERY</div>
+          <div className="panel stories-panel">
             <h3>Community stories worth sharing</h3>
             <p>
-              As verified U.S. and India CSR activities become available, this area can feature three rotating stories
-              with approved photographs, short captions and links to deeper coverage. This avoids turning About Us into
-              an endless events archive.
+              As verified U.S. and India CSR activities become available, this area can feature three rotating stories with approved
+              photographs, short captions and links to deeper coverage. This avoids turning About Us into an endless events archive.
             </p>
             <div className="tags">
               {['Volunteering', 'Mentorship', 'Education'].map((t) => (
-                <span key={t} className="tag" style={{ borderColor: '#d5deea', color: '#405875' }}>
+                <span key={t} className="tag light">
                   {t}
                 </span>
               ))}
@@ -383,13 +429,11 @@ export default function AboutNewClient() {
         </div>
       </section>
 
+      {/* LOCATIONS: hover, click or focus expands a pane and shows its live local time */}
       <section className="section scroll" id="locations">
         <div className="container">
           <div className="head">
-            <div>
-              <div className="kicker">OUR GLOBAL PRESENCE</div>
-              <h2>Connected across locations and teams.</h2>
-            </div>
+            <h2>Connected across locations and teams</h2>
           </div>
           <div className="loc-stage">
             {locations.map((loc) => (
@@ -402,7 +446,6 @@ export default function AboutNewClient() {
                 onMouseEnter={() => setCountry(loc.country)}
                 onFocus={() => setCountry(loc.country)}
               >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={loc.img} alt="" loading="lazy" />
                 <span className="loc-shade" />
                 <span className="loc-top">
@@ -422,54 +465,37 @@ export default function AboutNewClient() {
         </div>
       </section>
 
-      <section className="section alt scroll" id="origins">
+      {/* ORIGINS: interactive timeline */}
+      <section className="section scroll" id="origins">
         <div className="container">
           <div className="head">
-            <div>
-              <div className="kicker">OUR ORIGINS</div>
-              <h2>How qBotica began.</h2>
-            </div>
+            <h2>From vision to impact</h2>
           </div>
-          {/* DRAFT: the first two cards are placeholders until qBotica supplies the approved history. */}
-          <ol className="origins">
-            <li className="origin is-draft">
-              <span className="origin-step">01</span>
-              <h3>Where it started</h3>
-              <p>Founding story to be added: the year, the place and the idea qBotica was built on.</p>
-            </li>
-            <li className="origin is-draft">
-              <span className="origin-step">02</span>
-              <h3>How we grew</h3>
-              <p>Key milestones to be added: new teams, offices, partnerships and customer wins.</p>
-            </li>
-            <li className="origin">
-              <span className="origin-step">03</span>
-              <h3>Where we are today</h3>
-              <p>
-                An Intelligent Automation as a Service provider and UiPath Diamond Partner, building an automation
-                ecosystem for our customers.
-              </p>
-            </li>
-          </ol>
+          <OriginTimeline />
         </div>
       </section>
 
+      {/* FOOTER CTA */}
       <section className="footer-cta">
         <div className="container">
-          <div className="kicker" style={{ color: '#f5a571' }}>CONTINUE THE QBOTICA STORY</div>
           <h2>
             See what our people
             <br />
-            make possible.
+            make possible
           </h2>
           <p>
-            From company culture to real customer outcomes, discover how qBotica turns ambitious ideas into meaningful
-            execution.
+            From company culture to real customer outcomes, discover how qBotica turns ambitious ideas into meaningful execution.
           </p>
           <div className="hero-actions">
-            <Link className="btn primary" href="/customer-success-stories">Customer Stories ↗</Link>
-            <Link className="btn ghost" href="/newsroom">Newsroom ↗</Link>
-            <Link className="btn ghost" href="/careers">Careers ↗</Link>
+            <Link className="btn primary" href="/customer-success-stories">
+              Customer Stories ↗
+            </Link>
+            <Link className="btn ghost" href="/newsroom">
+              Newsroom ↗
+            </Link>
+            <Link className="btn ghost" href="/careers">
+              Careers ↗
+            </Link>
           </div>
         </div>
       </section>
