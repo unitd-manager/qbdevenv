@@ -21,7 +21,7 @@ const BADGES = [
     img: `${IMG}/badge-ai-competency.svg`,
     alt: 'AWS AI Competency Partner, Generative AI Applications',
     title: 'AWS AI Competency',
-    text: 'Generative AI Applications category. AWS reviewed how we build generative AI applications on AWS and the customer deployments behind them.',
+    text: 'Generative AI Applications category. AWS reviewed how we build AI applications on AWS and the customer deployments behind them.',
   },
   {
     img: `${IMG}/badge-select-tier.svg`,
@@ -114,7 +114,7 @@ const ARCH = [
     items: [
       [
         'Amazon Bedrock',
-        'Gives access to foundation models through one managed API, the core of generative AI applications on AWS.',
+        'Gives access to foundation models through one managed API, the core of generative AI on AWS.',
       ],
     ],
   },
