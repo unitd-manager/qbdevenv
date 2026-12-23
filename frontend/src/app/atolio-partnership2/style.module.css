@@ -1047,3 +1047,11 @@
 
 /* NEWSROOM detail page only: hero title a little smaller */
 .isNewsroom .hero h1 { font-size: clamp(26px, 3.3vw, 42px); }
+
+/* BLOG hero title: highlighted words (the "Hero Headline" field) in orange */
+.iheroTitle em {
+  font-style: normal;
+  background: linear-gradient(90deg, #FF8A1F 0%, #FFB05A 100%);
+  -webkit-background-clip: text; background-clip: text;
+  color: transparent; -webkit-text-fill-color: transparent;
+}
