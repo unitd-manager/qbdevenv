@@ -1520,3 +1520,28 @@
     animation: none;
   }
 }
+
+/* Typography fix: the site's global h3 style adds negative letter-spacing that squeezes card titles,
+   and its light (300) paragraph weight makes the italic intro text thin. Reset both inside this page. */
+.qb-aws h3,
+.qb-aws h4,
+.qb-aws b,
+.qb-aws strong {
+  letter-spacing: normal;
+}
+.qb-aws h1 {
+  letter-spacing: -0.015em;
+}
+.qb-aws h2 {
+  letter-spacing: -0.01em;
+}
+.qb-aws .card h3,
+.qb-aws .news-item h3 {
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+.qb-aws .lead,
+.qb-aws p {
+  font-weight: 400;
+}
