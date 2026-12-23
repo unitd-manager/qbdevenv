@@ -1545,3 +1545,20 @@
 .qb-aws p {
   font-weight: 400;
 }
+
+/* Buy and verify: the left Marketplace card stretches to the height of the right column,
+   with its button pinned to the bottom so both columns end on the same line */
+.qb-aws #buy .two {
+  align-items: stretch;
+}
+.qb-aws #buy .mp {
+  display: flex;
+  flex-direction: column;
+}
+.qb-aws #buy .mp .ctas {
+  margin-top: auto;
+  padding-top: 28px;
+}
+.qb-aws #buy .two > .rv:not(.mp) .links a:last-child {
+  margin-bottom: 0;
+}
