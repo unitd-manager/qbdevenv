@@ -611,7 +611,9 @@ export default function AtolioPartnershipClient({ data }) {
               {day && <time dateTime={day.iso}>{day.label}</time>}
             </div>
           )}
-          <h1 className={s.iheroTitle}>{title}</h1>
+          <h1 className={s.iheroTitle}>
+            {plainText(hero.headline_before)} {hero.hero_headline && <em>{plainText(hero.hero_headline)}</em>} {plainText(hero.headline_after)}
+          </h1>
           {summary && <p className={s.iheroDek}>{summary}</p>}
         </div>
       </section>
@@ -721,7 +723,8 @@ export default function AtolioPartnershipClient({ data }) {
     );
   };
 
-  const renderPressMeta = (m, key) => (
+  // Blogs: the Published / Location / Category / Focus bar is not shown (the hero already shows category and date)
+  const renderPressMeta = (m, key) => isBlog ? null : (
     <section key={key} className={s.pressMeta}>
       <Reveal className={s.pressMetaGrid}>
         {m.published_date && <div className={s.pmi}><span>Published</span><strong>{m.published_date}</strong></div>}
@@ -947,6 +950,9 @@ export default function AtolioPartnershipClient({ data }) {
               );
             })}
           </div>
+          {isBlog && block.faq_footer && String(block.faq_footer).trim() && (
+            <div className={s.sectionBody} style={{ marginTop: '1.5rem' }} dangerouslySetInnerHTML={{ __html: fr(block.faq_footer) }} />
+          )}
           <script
             type="application/ld+json"
             dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
