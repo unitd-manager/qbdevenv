@@ -1201,20 +1201,11 @@
   max-width: 600px;
 }
 .qb-aws .proof-line {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
+  display: block;
   color: #ffd2ad;
   font-weight: 600;
   font-size: 15px;
   margin-bottom: 14px;
-}
-.qb-aws .proof-line::before {
-  content: '';
-  width: 22px;
-  height: 2px;
-  background: var(--g);
-  flex: none;
 }
 .qb-aws .hero-sub {
   color: #b9c3d3;
